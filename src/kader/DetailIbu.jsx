@@ -84,7 +84,7 @@ export default function DetailIbu() {
         <section className="kcard family">
           <h2>Keluarga Siaga</h2>
           <div className="fam-box"><p className="eyebrow">Suami Siaga</p><p className="fam-name">{ibu.suami}</p><small>Pekerjaan: Wiraswasta Mebel Mandiri</small></div>
-          <div className="fam-box row"><div><p className="eyebrow">Kontak Darurat Suami</p><p className="fam-name">081298765432</p></div><a className="kbtn green" href="https://wa.me/6281298765432" target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a></div>
+          <div className="fam-box row"><div><p className="eyebrow">Kontak Darurat</p><p className="fam-name">081298765432</p></div><a className="kbtn green" href="https://wa.me/6281298765432" target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a></div>
           <div className="fam-box"><p className="eyebrow">Alamat Rumah</p><p className="fam-addr">Jl. ABCD Gang 00 No. 01A -  RT 00 / RW 00</p></div>
         </section>
         <div className="metric-grid">

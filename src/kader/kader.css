@@ -340,8 +340,8 @@
 .assess-row p{font-size:12px;font-weight:600;color:var(--n400)}
 .assess-row b{font-size:20px;font-weight:500;color:var(--s500)}
 .assess-row.red b{color:var(--d200)}.assess-row.orange b{color:var(--w200)}
-.assess-pill{margin-left:auto;min-width:68px;text-align:center;padding:4px 12px;border-radius:99px;font-size:10px;font-weight:600;color:#fff;background:var(--s500)}
-.assess-row.red .assess-pill{background:var(--d200)}.assess-row.orange .assess-pill{background:var(--w200)}
+.assess-pill{margin-left:auto;min-width:68px;text-align:center;padding:4px 12px;border-radius:99px;font-size:10px;font-weight:500;color:var(--s500);background:var(--s100)}
+.assess-row.red .assess-pill{color:var(--d200);background:var(--d100)}.assess-row.orange .assess-pill{color:var(--w200);background:var(--w100)}
 
 /* laporan */
 .lap-grid{display:grid;grid-template-columns:650fr 340fr;gap:22px}

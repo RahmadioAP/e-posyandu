@@ -33,7 +33,7 @@ export default function WargaLayout() {
         </div>
       </header>
       <main className="wmain"><Outlet context={peran} /></main>
-      <SiteFooter links={[['Jadwal Kegiatan Posyandu', '/warga/jadwal'], ...menu.slice(0, -1).map(([t, to]) => [t, '/warga/' + to]), ['Profil', '/warga/profil']]} />
+      <SiteFooter links={[['Jadwal Kegiatan Posyandu', '/warga/jadwal'], ...menu.slice(0, -1).reverse().map(([t, to]) => [t, '/warga/' + to]), ['Profil', '/warga/profil']]} sasaran={false} />
     </div>
   )
 }

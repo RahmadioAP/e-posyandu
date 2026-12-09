@@ -21,14 +21,14 @@ function Tren({ labels, values, unit }) {
   )
 }
 
-function Pilih({ judul, ket, items, aktif, onPilih }) {
+function Pilih({ judul, ket, items, aktif, onPilih, tandai }) {
   return (
     <section>
       <p className="pilih-head"><b>{judul}</b> <span>{ket}</span></p>
       <div className="pilih" role="tablist">
         {items.map(([id, nama, sub, tag]) => (
           <button key={id} type="button" role="tab" aria-selected={aktif === id} onClick={() => onPilih(id)}>
-            <b>{nama}</b>{tag}<small>{sub}</small>
+            <b>{nama}</b>{tag}<small>{sub}</small>{tandai && aktif === id && <Badge tone="green">Dipilih</Badge>}
           </button>
         ))}
       </div>
@@ -75,7 +75,7 @@ export function PerkembanganAnak() {
   return (
     <div className="wpage">
       <Head crumb="Perkembangan anak" judul="Perkembangan Anak" sub="Pantau tumbuh kembang setiap anak, dalam satu tempat." />
-      <Pilih judul="Profil anak" ket={`${anak.length} anak terdaftar • Pilih anak untuk melihat catatannya`} aktif={a.id}
+      <Pilih judul="Profil anak" ket={`${anak.length} anak terdaftar • Pilih anak untuk melihat catatannya`} aktif={a.id} tandai
         onPilih={(id) => setQ({ anak: id }, { replace: true })}
         items={anak.map((x) => [x.id, x.nama, `${x.usia} bulan • ${x.jk}`, <em key="u">{x.urutan}</em>])} />
       <p className="sec-row"><b>Ringkasan {a.nama}</b><small>Pemeriksaan terakhir: {a.riwayat[0][0]}</small></p>

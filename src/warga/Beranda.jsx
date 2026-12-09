@@ -32,7 +32,7 @@ export default function Beranda() {
             <h1>Halo, <span>{IBU.nama}</span></h1>
             <ul className="status-chips">{chips.map(([k, v, tone]) => <li key={k} className={tone}>{k} <b>{v}</b></li>)}</ul>
             <div className="hero-w-actions">
-              <a className="pill green lg" href={KADER_WA} target="_blank" rel="noreferrer"><Img name="phone" />Hubungi Kader via WhatsApp</a>
+              <a className="pill green lg" href={KADER_WA} target="_blank" rel="noreferrer"><Img name="whatsapp" />Hubungi Kader via WhatsApp</a>
               {peran === 'hamil'
                 ? <Link to="/warga/kehamilan" className="pill outline lg">Lihat Perkembangan Kehamilan</Link>
                 : <Link to="/warga/anak" className="pill outline lg">Lihat Perkembangan Anak</Link>}
