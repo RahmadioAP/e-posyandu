@@ -49,12 +49,12 @@ export function Tabs({ active }) {
   )
 }
 
-export function PasswordInput({ id, icon, placeholder, autoComplete = 'new-password' }) {
+export function PasswordInput({ icon, autoComplete = 'new-password', ...p }) {
   const [show, setShow] = useState(false)
   return (
     <div className="input pw">
       <img src={icon} alt="" />
-      <input id={id} type={show ? 'text' : 'password'} placeholder={placeholder} minLength={6} autoComplete={autoComplete} />
+      <input type={show ? 'text' : 'password'} minLength={6} autoComplete={autoComplete} {...p} />
       <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
         <img src={icEye} alt="" />
       </button>
