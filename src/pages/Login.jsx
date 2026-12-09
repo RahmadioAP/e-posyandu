@@ -24,8 +24,8 @@ export default function Login() {
           <h1>Selamat Datang di E-Posyandu</h1>
           <p className="lead">Silakan masuk dengan akun terdaftar atau daftarkan anggota keluarga Anda.</p>
           <Tabs active="login" />
-          {/* shortcut: belum ada autentikasi & halaman warga, submit langsung ke dashboard kader */}
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); navigate('/kader') }}>
+          {/* shortcut: belum ada autentikasi, submit langsung ke beranda warga */}
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); navigate('/warga') }}>
             <div className="field">
               <label htmlFor="nik">NIK Ibu <b className="req">*</b></label>
               <div className="input"><img src={icIdcard} alt="" /><input id="nik" required inputMode="numeric" pattern="\d{16}" maxLength={16} title="NIK harus 16 digit angka" placeholder="Masukkan NIK 16 digit sesuai KTP" autoComplete="username" /></div>

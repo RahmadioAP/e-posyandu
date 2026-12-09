@@ -11,6 +11,11 @@ import DaftarBalita from './kader/DaftarBalita.jsx'
 import DetailBalita from './kader/DetailBalita.jsx'
 import Riwayat from './kader/Riwayat.jsx'
 import Laporan from './kader/Laporan.jsx'
+import WargaLayout from './warga/WargaLayout.jsx'
+import BerandaWarga from './warga/Beranda.jsx'
+import Jadwal from './warga/Jadwal.jsx'
+import Profil from './warga/Profil.jsx'
+import { PerkembanganAnak, PerkembanganKehamilan } from './warga/Perkembangan.jsx'
 
 export default function App() {
   return (
@@ -18,6 +23,13 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/warga" element={<WargaLayout />}>
+        <Route index element={<BerandaWarga />} />
+        <Route path="jadwal" element={<Jadwal />} />
+        <Route path="profil" element={<Profil />} />
+        <Route path="kehamilan" element={<PerkembanganKehamilan />} />
+        <Route path="anak" element={<PerkembanganAnak />} />
+      </Route>
       <Route path="/kader/login" element={<KaderLogin />} />
       <Route path="/kader/daftar" element={<KaderDaftar />} />
       <Route path="/kader" element={<KaderLayout />}>

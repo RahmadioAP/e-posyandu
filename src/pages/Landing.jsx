@@ -5,7 +5,7 @@ import heroIllus from '../assets/hero-illus.svg'
 import artGizi from '../assets/art-gizi.svg'
 import artHamil from '../assets/art-hamil.svg'
 import artKms from '../assets/art-kms.svg'
-import logoFooter from '../assets/logo-footer.svg'
+import SiteFooter from './SiteFooter.jsx'
 
 const nav = [['Jadwal', 'jadwal'], ['Kader', 'kader'], ['Alur Layanan', 'alur-layanan'], ['Edukasi', 'edukasi'], ['Statistik', 'statistik']]
 const filters = ['Semua Jadwal', 'Balita', 'Ibu Hamil', 'Imunisasi & PMT']
@@ -174,24 +174,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="container">
-          <div className="footer-grid">
-            <div>
-              <div className="footer-brand"><img src={logoFooter} alt="" /><b>E-Posyandu</b></div>
-            </div>
-            <div>
-              <h3>Pintasan Bagian</h3>
-              <ul>{pintasan.map(([t, id]) => <li key={id}><a href={'#' + id}>{t}</a></li>)}</ul>
-            </div>
-            <div>
-              <h3>Sekretariat Desa Sukamaju</h3>
-              <ul><li>Balai Desa Sukamaju</li><li>Kontak Kader: Ibu Hj. Siti Aminah (0812-8008-0808)</li><li>Sasaran: Ibu Hamil &amp; Balita (0–59 Bulan)</li></ul>
-            </div>
-          </div>
-          <p className="footer-bottom">© 2026 Posyandu Desa Sukamaju.</p>
-        </div>
-      </footer>
+      <SiteFooter links={pintasan.map(([t, id]) => [t, '#' + id])} />
     </div>
   )
 }

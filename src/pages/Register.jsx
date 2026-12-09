@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { BluePanel, Tabs, PasswordInput } from './AuthShell.jsx'
 import { feats } from './Login.jsx'
 import icWoman from '../assets/kader/woman.svg'
@@ -14,6 +15,7 @@ const Req = () => <b className="req">*</b>
 const cekSandi = (f) => f.pw2.setCustomValidity(f.pw2.value === f.pw1.value ? '' : 'Kata sandi tidak sama')
 
 export default function Register() {
+  const navigate = useNavigate()
   const [nik, setNik] = useState('')
   const [role, setRole] = useState('')
   return (
@@ -23,8 +25,8 @@ export default function Register() {
           <h1>Daftar Akun Keluarga E-Posyandu</h1>
           <p className="lead">Daftarkan NIK dan nomor WhatsApp Anda untuk memantau tumbuh kembang balita dan kesehatan kehamilan.</p>
           <Tabs active="register" />
-          {/* shortcut: belum ada backend, submit hanya memvalidasi form */}
-          <form className="stack" onSubmit={(e) => e.preventDefault()} onInput={(e) => cekSandi(e.currentTarget)}>
+          {/* shortcut: belum ada backend, peran disimpan di perangkat lalu masuk ke beranda warga */}
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); localStorage.setItem('peran', role); navigate('/warga') }} onInput={(e) => cekSandi(e.currentTarget)}>
             <div className="field">
               <label htmlFor="nama">Nama Ibu / Kepala Keluarga <Req /></label>
               <div className="input"><img src={icWoman} alt="" /><input id="nama" required placeholder="cth. Siti Rahmawati" autoComplete="name" /></div>

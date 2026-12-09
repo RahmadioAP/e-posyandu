@@ -1,7 +1,7 @@
 /* Dashboard Kader — token dari Design System Figma (lihat :root di index.css) */
-.kdash{--w100:#fff1e5;--w200:#a64c00;--d100:#fff0ef;--d200:#ba1a1a;--lbl:#424752;--page:#f9f9ff;--nav-on:#dae6ff;
-  --sh:0 1px 3px rgba(29,42,51,.1),0 1px 2px rgba(29,42,51,.06);
-  display:grid;grid-template-columns:256px 1fr;min-height:100vh;background:var(--page);color:var(--n500);font-family:var(--jakarta)}
+.kdash,.warga{--w100:#fff1e5;--w200:#a64c00;--d100:#fff0ef;--d200:#ba1a1a;--lbl:#424752;--page:#f9f9ff;--nav-on:#dae6ff;
+  --sh:0 1px 3px rgba(29,42,51,.1),0 1px 2px rgba(29,42,51,.06)}
+.kdash{display:grid;grid-template-columns:256px 1fr;min-height:100vh;background:var(--page);color:var(--n500);font-family:var(--jakarta)}
 .kdash.mini{grid-template-columns:83px 1fr}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kdash button{font-family:inherit}

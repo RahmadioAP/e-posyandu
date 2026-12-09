@@ -18,11 +18,11 @@ function FormModal({ icon, title, sub, onClose, submitLabel = 'Simpan Data', not
 
 const nikProps = { inputMode: 'numeric', pattern: '\\d{16}', maxLength: 16, title: 'NIK harus 16 digit angka', required: true }
 
-export function IbuModal({ data, onClose }) {
+export function IbuModal({ data, onClose, note }) {
   const edit = !!data
-  const [nik, setNik] = useState(edit ? '3567890012998765' : '')
+  const [nik, setNik] = useState(edit ? data.nik : '')
   return (
-    <FormModal icon="mother-24" onClose={onClose}
+    <FormModal icon="mother-24" onClose={onClose} note={note}
       title={edit ? 'Ubah Data Ibu' : 'Tambah Data Ibu'}
       sub={edit ? 'Ubah data ibu hingga sesuai dengan kondisi yang ada' : 'Daftarkan ibu baru ke register pemantauan KIA Posyandu'}>
       <Field label="Nomor Induk Kependudukan (NIK) Ibu Hamil" req wide>
@@ -30,7 +30,7 @@ export function IbuModal({ data, onClose }) {
       </Field>
       <Field label="Nama Ibu Hamil" req><Input icon="woman" required placeholder="Nama Lengkap Sesuai KTP" defaultValue={edit ? data.nama : ''} /></Field>
       <Field label="Nama Suami" req><Input icon="man" required placeholder="Nama lengkap sesuai KTP" defaultValue={edit ? data.suami.replace('Bpk. ', '') : ''} /></Field>
-      <Field label="Tanggal Lahir Ibu" req><Input type="date" required defaultValue={edit ? '1997-11-01' : ''} /></Field>
+      <Field label="Tanggal Lahir Ibu" req><Input type="date" required defaultValue={edit ? data.lahir.split('-').reverse().join('-') : ''} /></Field>
       <Field label="Nomor WhatsApp" req><Input icon="phone-gray" type="tel" inputMode="tel" pattern="08\d{8,11}" title="Nomor diawali 08, 10–13 digit" required placeholder="08xxxxxxxxxx" defaultValue={edit ? '081298765432' : ''} /></Field>
       <Field label="Alamat Rumah" req wide><Input icon="pin" required placeholder="Nama jalan, nomor rumah, RT/RW" defaultValue={edit ? `${data.alamat} - ${data.rt}` : ''} /></Field>
     </FormModal>
