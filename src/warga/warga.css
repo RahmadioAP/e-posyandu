@@ -2,6 +2,9 @@
 .warga{font-family:var(--jakarta);background:#f6f9fb;min-height:100vh;display:flex;flex-direction:column}
 .warga .wmain{flex:1}
 .user-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--n200);border-radius:999px;background:var(--n100);font-size:13px;font-weight:600}
+.wuser{display:flex;align-items:center;gap:12px}
+.wkeluar{background:none;border:0;padding:6px 4px;font-size:13px;font-weight:600;color:var(--n400)}
+.wkeluar:hover{color:var(--p400)}
 .user-chip span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s100);border:1px solid var(--s200);color:var(--s500);font-size:11px;font-weight:700}
 .pill.green{background:var(--s400);border-color:var(--s400)}
 .pill img{width:16px;height:16px;margin-right:8px}
@@ -120,6 +123,6 @@
   .nilai-grid{grid-template-columns:1fr 1fr}
   .hero-w h1{font-size:32px}
   .agenda-card{flex-wrap:wrap}
-  .user-chip{order:-1;margin-left:auto}
+  .wuser{order:-1;margin-left:auto}
 }
 @media print{.site-header,.site-footer,.pagehead .kbtn,.cta{display:none}}

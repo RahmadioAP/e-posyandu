@@ -196,3 +196,8 @@ input[type=radio],input[type=checkbox]{accent-color:#0075ff;width:16px;height:16
   .hero-text{padding-top:0}.hero h1{font-size:32px;line-height:40px}
   .nav-links a{padding:8px 10px}.blue-panel{display:none}.auth{padding:16px}.form-side,.flip .form-side{padding:32px 20px}
 }
+
+/* Pesan hasil kirim formulir (login/daftar) */
+.form-msg{padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca}
+.form-msg.ok{color:#116b33;background:#e8f5ec;border-color:#b4e0c2}
+button:disabled{opacity:.6;cursor:wait}

@@ -1,7 +1,9 @@
+import { useAkun } from '../auth.jsx'
+import { sapaan } from './WargaLayout.jsx'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Img } from '../kader/ui.jsx'
 import photo from '../assets/photo-kia.jpg'
-import { IBU, KADER_WA, agenda, anak, kehamilan } from './data.js'
+import { KADER_WA, agenda, anak, kehamilan } from './data.js'
 
 export function AgendaCard({ a = agenda[0] }) {
   return (
@@ -29,7 +31,7 @@ export default function Beranda() {
       <div className="wwrap">
         <div className="hero-w-grid">
           <div>
-            <h1>Halo, <span>{IBU.nama}</span></h1>
+            <h1>Halo, <span>{sapaan(useAkun().nama)}</span></h1>
             <ul className="status-chips">{chips.map(([k, v, tone]) => <li key={k} className={tone}>{k} <b>{v}</b></li>)}</ul>
             <div className="hero-w-actions">
               <a className="pill green lg" href={KADER_WA} target="_blank" rel="noreferrer"><Img name="whatsapp" />Hubungi Kader via WhatsApp</a>

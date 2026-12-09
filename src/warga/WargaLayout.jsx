@@ -1,25 +1,21 @@
-import { NavLink, Link, Outlet, useSearchParams } from 'react-router-dom'
+import { NavLink, Link, Outlet } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import SiteFooter from '../pages/SiteFooter.jsx'
-import { IBU } from './data.js'
+import { useAkun } from '../auth.jsx'
 import '../kader/kader.css'
 import './warga.css'
 
-export const PERAN = ['hamil', 'balita', 'both']
 const MENU = { hamil: [['Perkembangan Kehamilan', 'kehamilan']], balita: [['Perkembangan Anak', 'anak']] }
 MENU.both = [...MENU.hamil, ...MENU.balita]
 
-// Peran dipilih saat Registrasi; ?peran=hamil|balita|both untuk mencoba tiap varian tanpa daftar ulang.
-function usePeran() {
-  const [q] = useSearchParams()
-  const dariUrl = q.get('peran')
-  if (PERAN.includes(dariUrl)) localStorage.setItem('peran', dariUrl)
-  const p = localStorage.getItem('peran')
-  return PERAN.includes(p) ? p : 'both'
-}
+// Nama sapaan sesuai Figma: "Ibu" + nama depan, mis. "Ibu Rahmawati".
+export const sapaan = (nama) => 'Ibu ' + nama.trim().replace(/^(ibu|bu|ny\.?|nyonya)\s+/i, '').split(/\s+/)[0]
 
 export default function WargaLayout() {
-  const peran = usePeran()
+  const akun = useAkun()
+  const peran = akun.peran // dipilih saat Registrasi
+  const nama = sapaan(akun.nama)
+  const inisial = nama.split(' ').map((k) => k[0]).join('').toUpperCase()
   const menu = [...MENU[peran], ['Jadwal', 'jadwal']]
   return (
     <div className="landing warga">
@@ -29,7 +25,10 @@ export default function WargaLayout() {
           <nav className="nav-links" aria-label="Menu warga">
             {menu.map(([t, to]) => <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'on' : undefined)}>{t}</NavLink>)}
           </nav>
-          <Link to="profil" className="user-chip" aria-label={`Profil ${IBU.nama}`}><span>{IBU.inisial}</span>{IBU.nama}</Link>
+          <div className="wuser">
+            <Link to="profil" className="user-chip" aria-label={`Profil ${nama}`}><span>{inisial}</span>{nama}</Link>
+            <button type="button" className="wkeluar" onClick={akun.keluar}>Keluar</button>
+          </div>
         </div>
       </header>
       <main className="wmain"><Outlet context={peran} /></main>

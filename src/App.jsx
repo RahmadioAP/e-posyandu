@@ -11,6 +11,8 @@ import DaftarBalita from './kader/DaftarBalita.jsx'
 import DetailBalita from './kader/DetailBalita.jsx'
 import Riwayat from './kader/Riwayat.jsx'
 import Laporan from './kader/Laporan.jsx'
+import Persetujuan from './kader/Persetujuan.jsx'
+import { Wajib } from './auth.jsx'
 import WargaLayout from './warga/WargaLayout.jsx'
 import BerandaWarga from './warga/Beranda.jsx'
 import Jadwal from './warga/Jadwal.jsx'
@@ -23,7 +25,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/warga" element={<WargaLayout />}>
+      <Route path="/warga" element={<Wajib jenis="warga"><WargaLayout /></Wajib>}>
         <Route index element={<BerandaWarga />} />
         <Route path="jadwal" element={<Jadwal />} />
         <Route path="profil" element={<Profil />} />
@@ -32,7 +34,7 @@ export default function App() {
       </Route>
       <Route path="/kader/login" element={<KaderLogin />} />
       <Route path="/kader/daftar" element={<KaderDaftar />} />
-      <Route path="/kader" element={<KaderLayout />}>
+      <Route path="/kader" element={<Wajib jenis="kader"><KaderLayout /></Wajib>}>
         <Route index element={<Beranda />} />
         <Route path="ibu-hamil" element={<DaftarIbu />} />
         <Route path="ibu-hamil/:id" element={<DetailIbu />} />
@@ -40,6 +42,7 @@ export default function App() {
         <Route path="balita/:id" element={<DetailBalita />} />
         <Route path="riwayat" element={<Riwayat />} />
         <Route path="laporan" element={<Laporan />} />
+        <Route path="persetujuan" element={<Persetujuan />} />
       </Route>
     </Routes>
   )

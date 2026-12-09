@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { api } from '../api.js'
 import { BluePanel, Tabs, PasswordInput } from './AuthShell.jsx'
 import { feats } from './Login.jsx'
 import icWoman from '../assets/kader/woman.svg'
@@ -18,6 +19,17 @@ export default function Register() {
   const navigate = useNavigate()
   const [nik, setNik] = useState('')
   const [role, setRole] = useState('')
+  const [err, setErr] = useState('')
+  const [kirim, setKirim] = useState(false)
+  async function daftar(e) {
+    e.preventDefault()
+    const f = e.currentTarget.elements
+    setKirim(true)
+    try {
+      await api('/auth/warga/daftar', { nama: f.nama.value, suami: f.suami.value, nik, wa: f.wa.value, peran: role, alamat: f.alamat.value, sandi: f.pw1.value, setuju: f.setuju.checked })
+      navigate('/warga', { replace: true })
+    } catch (x) { setErr(x.message); setKirim(false); window.scrollTo(0, 0) }
+  }
   return (
     <main className="auth">
       <div className="auth-card flip">
@@ -25,8 +37,8 @@ export default function Register() {
           <h1>Daftar Akun Keluarga E-Posyandu</h1>
           <p className="lead">Daftarkan NIK dan nomor WhatsApp Anda untuk memantau tumbuh kembang balita dan kesehatan kehamilan.</p>
           <Tabs active="register" />
-          {/* shortcut: belum ada backend, peran disimpan di perangkat lalu masuk ke beranda warga */}
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); localStorage.setItem('peran', role); navigate('/warga') }} onInput={(e) => cekSandi(e.currentTarget)}>
+          <form className="stack" onSubmit={daftar} onInput={(e) => cekSandi(e.currentTarget)}>
+            {err && <p className="form-msg" role="alert">{err}</p>}
             <div className="field">
               <label htmlFor="nama">Nama Ibu / Kepala Keluarga <Req /></label>
               <div className="input"><img src={icWoman} alt="" /><input id="nama" required placeholder="cth. Siti Rahmawati" autoComplete="name" /></div>
@@ -59,8 +71,8 @@ export default function Register() {
               <div className="field"><label htmlFor="pw1">Kata Sandi <Req /></label><PasswordInput id="pw1" icon={icLock} placeholder="Minimal 6 Karakter" required /></div>
               <div className="field"><label htmlFor="pw2">Konfirmasi Kata Sandi <Req /></label><PasswordInput id="pw2" icon={icLockReset} placeholder="Ulangi kata sandi" required /></div>
             </div>
-            <label className="check"><input type="checkbox" required /> Saya menyetujui data kesehatan keluarga saya dicatat dan disinkronkan dengan Posyandu &amp; Bidan Desa secara aman.</label>
-            <button className="submit"><img src={icLogin} alt="" /> Daftar Akun</button>
+            <label className="check"><input type="checkbox" name="setuju" required /> Saya menyetujui data kesehatan keluarga saya dicatat dan disinkronkan dengan Posyandu &amp; Bidan Desa secara aman.</label>
+            <button className="submit" disabled={kirim}><img src={icLogin} alt="" /> Daftar Akun</button>
           </form>
         </section>
         <BluePanel tag="Rekam Medis Digital Desa" title="Akses Rekam Medis Keluarga Anda"

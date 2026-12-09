@@ -1,5 +1,7 @@
 import express from 'express'
 import { pool } from './db.js'
+import authRoutes from './routes/auth.js'
+import kaderRoutes from './routes/kader.js'
 
 const app = express()
 app.disable('x-powered-by')
@@ -10,10 +12,15 @@ app.get('/api/health', async (req, res) => {
   res.json({ ok: true })
 })
 
+app.use('/api/auth', authRoutes)
+app.use('/api/kader', kaderRoutes)
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak ditemukan' }))
 
 // Express 5 meneruskan error dari handler async ke sini; detailnya hanya ditulis ke log server.
 app.use((err, req, res, next) => {
+  // Kesalahan dari permintaan itu sendiri, mis. JSON rusak dari express.json().
+  if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: 'Permintaan tidak valid' })
   console.error(err)
   res.status(500).json({ error: 'Terjadi kesalahan di server' })
 })

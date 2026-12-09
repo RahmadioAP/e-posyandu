@@ -1,5 +1,8 @@
 // Mengisi data contoh untuk pengembangan dan demo. Hanya berjalan bila database masih kosong.
 import { pool } from './db.js'
+import { hashSandi } from './auth.js'
+
+const DEMO_SANDI = 'posyandu123'
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Seed ditolak: NODE_ENV=production. Data contoh tidak boleh masuk ke database sungguhan.')
@@ -20,6 +23,13 @@ try {
     await conn.beginTransaction()
 
     const posyandu_id = await ins('posyandu', { nama: 'Posyandu Melati RW 04', desa: 'Sukamaju', alamat: 'Balai Desa Sukamaju', kode: 'SUKAMAJU-04' })
+    // Akun contoh: semua memakai kata sandi DEMO_SANDI. Hanya untuk pengembangan.
+    const password_hash = await hashSandi(DEMO_SANDI)
+    const koordinator = await ins('kader', { posyandu_id, nama: 'Ibu Hj. Siti Aminah', email: 'koordinator@example.com', password_hash, wa: '081280080808', jabatan: 'Koordinator Kader RW 04', peran: 'koordinator', status: 'aktif' })
+    await ins('kader', { posyandu_id, nama: 'Ibu Siti Rahmawati', email: 'kader@example.com', password_hash, jabatan: 'Kader Posyandu Utama', status: 'aktif', disetujui_oleh: koordinator, disetujui_at: '2026-06-01 09:00:00' })
+    await ins('kader', { posyandu_id, nama: 'Ibu Wahyu Ningsih', email: 'pendaftar@example.com', password_hash })
+    await ins('warga', { nik: '3201145209980002', nama: 'Rahmawati Putri Ningsih', suami: 'Ahmad Dahlan', wa: '081298765432', alamat: 'Jl. Melati Raya No. 4 - RT 01 / RW 04', peran: 'both', password_hash })
+
     const ibu = (row) => ins('ibu', { posyandu_id, ...row })
     const hamil = (ibu_id, ke, gpa, status, hpht = null, hpl = null, risiko_awal = 'Non-Risiko') =>
       ins('kehamilan', { ibu_id, ke, gpa, status, hpht, hpl, risiko_awal })

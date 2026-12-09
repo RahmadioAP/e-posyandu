@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import { Img, MaskIcon } from './ui.jsx'
-import { KADER, TANGGAL } from './data.js'
+import { TANGGAL } from './data.js'
+import { useAkun } from '../auth.jsx'
 import './kader.css'
 
 const master = [['ibu-hamil', 'nav-ibu', 'Data Ibu Hamil'], ['balita', 'nav-balita', 'Data Balita'], ['riwayat', 'nav-riwayat', 'Riwayat Pemeriksaan']]
@@ -13,7 +14,8 @@ function Item({ to, icon, label, end }) {
 
 export default function KaderLayout() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const akun = useAkun()
+  const koordinator = akun.peran === 'koordinator'
   const isDetail = pathname.split('/').length > 3
   const [mini, setMini] = useState(isDetail)
   const [menu, setMenu] = useState(false)
@@ -33,6 +35,7 @@ export default function KaderLayout() {
           {master.map(([to, icon, label]) => <Item key={to} to={'/kader/' + to} icon={icon} label={label} />)}
           <hr />
           <Item to="/kader/laporan" icon="nav-laporan" label="Laporan" />
+          {koordinator && <Item to="/kader/persetujuan" icon="people" label="Persetujuan Kader" />}
         </nav>
       </aside>
       <div className="kmain">
@@ -41,10 +44,10 @@ export default function KaderLayout() {
           <div className="kuser">
             <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu">
               <span className="kavatar"><Img name="avatar-kader" /></span>
-              <span><b>{KADER.nama}</b><small>{KADER.peran}</small></span>
+              <span><b>{akun.nama}</b><small>{akun.jabatan || (koordinator ? 'Koordinator Kader' : 'Kader Posyandu')}</small></span>
               <Img name="caret" />
             </button>
-            {menu && <div className="kuser-menu" role="menu"><button type="button" role="menuitem" onClick={() => navigate('/kader/login')}>Keluar</button></div>}
+            {menu && <div className="kuser-menu" role="menu"><button type="button" role="menuitem" onClick={akun.keluar}>Keluar</button></div>}
           </div>
         </header>
         <main className="kcontent"><Outlet /></main>

@@ -1,5 +1,4 @@
 // shortcut: data contoh statis sesuai isi Figma, ganti dengan API saat backend siap.
-export const KADER = { nama: 'Ibu Siti Rahmawati', peran: 'Kader Posyandu Utama' }
 export const TANGGAL = 'Senin, 14 Oktober 2026 10:45 WIB'
 
 export const ibuHamil = [

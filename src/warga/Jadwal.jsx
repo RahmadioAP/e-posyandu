@@ -1,10 +1,12 @@
-import { IBU, agenda } from './data.js'
+import { useAkun } from '../auth.jsx'
+import { sapaan } from './WargaLayout.jsx'
+import { agenda } from './data.js'
 
 export default function Jadwal() {
   return (
     <div className="hero-w">
       <div className="wwrap narrow">
-        <h1 className="wtitle center">Jadwal Posyandu <span>{IBU.nama}</span></h1>
+        <h1 className="wtitle center">Jadwal Posyandu <span>{sapaan(useAkun().nama)}</span></h1>
         <div className="jadwal-grid">
           {agenda.map((a) => (
             <article key={a.tgl} className="kcard jadwal-card">

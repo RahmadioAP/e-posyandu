@@ -12,9 +12,10 @@ Aplikasi pencatatan Posyandu untuk kader dan warga (ibu hamil dan ibu balita).
 |---|---|
 | `/` | Landing page |
 | `/login`, `/register` | Login dan registrasi warga |
-| `/warga` | Beranda, jadwal, profil, perkembangan kehamilan dan anak. Tambahkan `?peran=hamil`, `?peran=balita`, atau `?peran=both` untuk melihat tiap varian. |
+| `/warga` | Beranda, jadwal, profil, perkembangan kehamilan dan anak. Menu mengikuti peran yang dipilih saat registrasi (hamil, balita, atau keduanya). Wajib login sebagai warga. |
 | `/kader/login`, `/kader/daftar` | Login dan pendaftaran kader |
-| `/kader` | Dashboard kader: data ibu hamil, balita, riwayat pemeriksaan, laporan |
+| `/kader` | Dashboard kader: data ibu hamil, balita, riwayat pemeriksaan, laporan. Wajib login sebagai kader yang sudah disetujui. |
+| `/kader/persetujuan` | Persetujuan pendaftaran kader baru, khusus kader koordinator |
 
 ## Menjalankan di komputer sendiri
 
@@ -39,6 +40,24 @@ Butuh **Node.js 22.9 atau lebih baru** dan **MySQL 8**. MySQL bawaan Laragon sud
    npm run dev
    ```
    Buka http://localhost:5173. Permintaan ke `/api` diteruskan otomatis ke backend di port 3001. Cek koneksi di http://localhost:5173/api/health.
+
+## Akun dan login
+
+- **Warga** mendaftar sendiri di `/register` dengan NIK, lalu masuk dengan NIK dan kata sandi.
+- **Kader** mendaftar di `/kader/daftar` dengan Kode Posyandu. Akunnya berstatus *menunggu* sampai disetujui kader koordinator di menu **Persetujuan Kader**.
+- Kata sandi disimpan sebagai hash `scrypt`. Sesi login disimpan di tabel `sesi` dan dikirim lewat cookie `httpOnly`.
+- Setelah 5 kali gagal login untuk akun yang sama, login dikunci 15 menit.
+
+Akun contoh dari `npm run db:seed` (kata sandinya ada di `server/seed.js`, konstanta `DEMO_SANDI`):
+
+| Peran | Login |
+|---|---|
+| Kader koordinator | `koordinator@example.com` |
+| Kader | `kader@example.com` |
+| Kader menunggu persetujuan | `pendaftar@example.com` |
+| Warga (hamil dan balita) | NIK `3201145209980002` |
+
+Kode Posyandu contoh: `SUKAMAJU-04`.
 
 ## Mengubah struktur database
 
