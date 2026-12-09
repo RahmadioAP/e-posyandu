@@ -1,20 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, Pagination, paginate } from './ui.jsx'
+import { Link, useNavigate } from 'react-router-dom'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate } from './ui.jsx'
+import { RowMenu, useHapus } from './DaftarIbu.jsx'
 import { BalitaModal } from './forms.jsx'
 import { balita } from './data.js'
 
 const empty = { status: '', jk: '', gizi: '', stunting: '', bb: '' }
 
 export default function DaftarBalita() {
+  const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [f, setF] = useState(empty)
   const [applied, setApplied] = useState({ q: '', ...empty })
   const [page, setPage] = useState(1)
-  const [tambah, setTambah] = useState(false)
+  const [modal, setModal] = useState(null)
+  const [ada, hapus] = useHapus()
   const set = (k) => (v) => setF({ ...f, [k]: v })
 
-  const rows = balita.filter((r) =>
+  const rows = balita.filter((r) => ada(r) &&
     r.nama.toLowerCase().includes(applied.q.toLowerCase()) &&
     (!applied.status || (applied.status === 'Aktif') === r.aktif) &&
     (!applied.jk || r.jk === applied.jk) &&
@@ -29,7 +32,7 @@ export default function DaftarBalita() {
         <h1>Daftar Balita</h1>
         <div className="actions">
           <Btn kind="outline" icon="download">Unduh Rekap</Btn>
-          <Btn icon="plus" onClick={() => setTambah(true)}>Tambah Balita</Btn>
+          <Btn icon="plus" onClick={() => setModal({})}>Tambah Balita</Btn>
         </div>
       </div>
 
@@ -40,12 +43,12 @@ export default function DaftarBalita() {
         <StatCard label="Perlu Pantauan" value="3" unit="Ibu" icon="eye-red" tone="red" />
       </div>
 
-      <form className="kcard kfilters" onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
+      <form className="kcard kfilters" noValidate onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
         <SearchBox placeholder="Ketik Nama Balita atau Nama Ibu atau Ayah..." value={q} onChange={setQ} />
         <div className="filter-row balita-a">
           <Select label="Status" options={['Aktif', 'Tidak Aktif']} value={f.status} onChange={set('status')} />
           <Select label="Jenis Kelamin" options={['Laki-laki', 'Perempuan']} value={f.jk} onChange={set('jk')} />
-          <label className="kdate"><span className="sr-only">Tgl Kunjungan</span><input type="date" /></label>
+          <DateFilter label="Tgl Kunjungan" />
         </div>
         <div className="filter-row balita-b">
           <Select label="Status Gizi" options={['Gizi Baik', 'Gizi Kurang', 'Obesitas']} value={f.gizi} onChange={set('gizi')} />
@@ -58,7 +61,7 @@ export default function DaftarBalita() {
 
       <div className="kcard ktable-wrap">
         <table className="ktable balita">
-          <thead><tr><th>Nama Peserta</th><th>NIK</th><th>Tempat,<br />Tanggal Lahir</th><th>Alamat &amp; RT/RW</th><th>Kunjungan<br />Terakhir</th><th>Kondisi</th></tr></thead>
+          <thead><tr><th>Nama Peserta</th><th>NIK</th><th>Tempat,<br />Tanggal Lahir</th><th>Alamat &amp; RT/RW</th><th>Kunjungan<br />Terakhir</th><th>Kondisi</th><th>Aksi</th></tr></thead>
           <tbody>
             {pg.rows.map((r) => (
               <tr key={r.id}>
@@ -68,15 +71,16 @@ export default function DaftarBalita() {
                 <td>{r.alamat}<small>{r.rt}</small></td>
                 <td><span className="visit ok"><Img name="check-green" />{r.kunjungan}</span></td>
                 <td><div className="tags">{r.tags.map(([t, c]) => <Badge key={t} tone={c}>{t}</Badge>)}</div></td>
+                <td><RowMenu onDetail={() => navigate(r.id)} onEdit={() => setModal(r)} onDelete={() => hapus(r)} /></td>
               </tr>
             ))}
-            {!pg.rows.length && <tr><td colSpan={6} className="empty">Tidak ada balita yang cocok dengan filter.</td></tr>}
+            {!pg.rows.length && <tr><td colSpan={7} className="empty">Tidak ada balita yang cocok dengan filter.</td></tr>}
           </tbody>
         </table>
         <Pagination {...pg} onPage={setPage} />
       </div>
 
-      {tambah && <BalitaModal onClose={() => setTambah(false)} />}
+      {modal && <BalitaModal data={modal.id ? modal : null} onClose={() => setModal(null)} />}
     </div>
   )
 }

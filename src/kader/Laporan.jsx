@@ -22,7 +22,7 @@ export default function Laporan() {
         <div className="lap-field"><span>Bulan</span><Select label="Bulan" options={['Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober']} value={f.bulan} onChange={set('bulan')} /></div>
         <div className="lap-field"><span>Tahun</span><Select label="Tahun" options={['2024']} value={f.tahun} onChange={set('tahun')} /></div>
         <div className="lap-field"><span>Jenis peserta</span><Select label="Jenis peserta" options={['Semua peserta', 'Balita', 'Ibu Hamil']} value={f.jenis} onChange={set('jenis')} /></div>
-        <button type="reset" className="kbtn outline" onClick={() => setF({ periode: 'Bulanan', bulan: 'Oktober', tahun: '2024', jenis: 'Semua peserta' })}>Reset</button>
+        <button type="reset" className="kbtn plain" onClick={() => setF({ periode: 'Bulanan', bulan: 'Oktober', tahun: '2024', jenis: 'Semua peserta' })}>Reset</button>
         <button type="submit" className="kbtn green">Tampilkan</button>
       </form>
 

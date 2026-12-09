@@ -66,7 +66,7 @@ export function BalitaModal({ data, onClose }) {
       </fieldset>
       <Field label="Berat Badan Lahir (BBL)" req><Input icon="scale-gray" type="number" step="0.1" required placeholder="00.0" defaultValue={edit ? '3.2' : ''} /></Field>
       <Field label="Panjang Badan Lahir (PBL)" req><Input icon="tape-gray" type="number" step="0.1" required placeholder="000" defaultValue={edit ? '49.5' : ''} /></Field>
-      <Field label="Nama Ibu" req><Input icon="woman" required placeholder="Nama Lengkap Sesuai KTP" defaultValue={edit ? 'Rahmawati' : ''} /></Field>
+      <Field label="NIK Ibu" req><Input icon="woman" {...nikProps} placeholder="NIK sesuai KTP" defaultValue={edit ? '3201145209980002' : ''} /></Field>
       <Field label="Nama Ayah" opt><Input icon="man" placeholder="Nama lengkap sesuai KTP" defaultValue={edit ? 'Hendra Saputra' : ''} /></Field>
     </FormModal>
   )

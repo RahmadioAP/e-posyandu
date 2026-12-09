@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, Pagination, paginate } from './ui.jsx'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate } from './ui.jsx'
 import { PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
 import { pemeriksaan } from './data.js'
 
@@ -37,13 +37,13 @@ export default function Riwayat() {
         <StatCard label="Perlu Tindak Lanjut" value="8" icon="warning" tone="orange" />
       </div>
 
-      <form className="kcard kfilters" onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
+      <form className="kcard kfilters" noValidate onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
         <SearchBox placeholder="Cari nama peserta atau NIK..." value={q} onChange={setQ} />
         <div className="filter-row riwayat">
           <Select label="Jenis peserta: Semua" options={['Balita', 'Ibu Hamil']} value={f.jenis} onChange={(v) => setF({ ...f, jenis: v })} />
           <Select label="Status: Semua" options={['Sehat', 'Perlu Pantauan', 'Perlu Pembinaan']} value={f.status} onChange={(v) => setF({ ...f, status: v })} />
-          <label className="kdate"><span className="sr-only">Semua tanggal</span><input type="date" /></label>
-          <button type="reset" className="kbtn outline" onClick={() => { setQ(''); setF({ jenis: '', status: '' }); setApplied({ q: '', jenis: '', status: '' }) }}>Reset</button>
+          <DateFilter label="Semua tanggal" />
+          <button type="reset" className="kbtn plain" onClick={() => { setQ(''); setF({ jenis: '', status: '' }); setApplied({ q: '', jenis: '', status: '' }) }}>Reset</button>
           <button type="submit" className="kbtn green"><Img name="filter" />Terapkan</button>
         </div>
       </form>

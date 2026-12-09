@@ -5,7 +5,7 @@ import heroIllus from '../assets/hero-illus.svg'
 import artGizi from '../assets/art-gizi.svg'
 import artHamil from '../assets/art-hamil.svg'
 import artKms from '../assets/art-kms.svg'
-import icHeart from '../assets/ic-heart.svg'
+import logoFooter from '../assets/logo-footer.svg'
 
 const nav = [['Jadwal', 'jadwal'], ['Kader', 'kader'], ['Alur Layanan', 'alur-layanan'], ['Edukasi', 'edukasi'], ['Statistik', 'statistik']]
 const filters = ['Semua Jadwal', 'Balita', 'Ibu Hamil', 'Imunisasi & PMT']
@@ -29,7 +29,7 @@ const kader = [
   ['NH', 'green', 'Kader Gizi', 'green', 'Ibu Nurul Hidayah', 'Kader Penyuluhan Gizi & PMT', 'Bertugas di Meja 4 untuk edukasi MPASI, kelas ibu hamil, serta distribusi PMT bagi bumil & balita.', 'Edukasi Gizi & Distribusi PMT'],
 ]
 const artikel = [
-  [artGizi, 'green', 'Gizi & MPASI', '22 Nov 2026 • 3 Menit Baca', 'Menu MPASI Kaya Protein Hewani untuk Balita RW-08', 'Kombinasi bahan pangan lokal seperti telur, ikan, dan kacang-kacangan dengan tekstur bertahap sesuai usia anak.', 'Materi Edukasi Gizi Balita'],
+  [artGizi, 'green', 'Gizi & MPASI', '22 Nov 2026 • 3 Menit Baca', 'Menu MPASI Kaya Protein Hewani untuk Balita', 'Kombinasi bahan pangan lokal seperti telur, ikan, dan kacang-kacangan dengan tekstur bertahap sesuai usia anak.', 'Materi Edukasi Gizi Balita'],
   [artHamil, 'amber', 'Kehamilan Sehat', '18 Nov 2026 • 4 Menit Baca', 'Tanda Bahaya Kehamilan & Rutinitas Tablet Tambah Darah', 'Kenali gejala yang perlu segera diperiksakan ke bidan serta manfaat minum Tablet Tambah Darah secara teratur.', 'Panduan Kesehatan Ibu Hamil'],
   [artKms, 'blue', 'Imunisasi & KMS', '12 Nov 2026 • 3 Menit Baca', 'Membaca Grafik KMS & Kelengkapan Imunisasi Dasar', 'Pahami arti kenaikan berat badan pada grafik KMS dan lengkapi imunisasi dasar bayi sesuai jadwal posyandu.', 'Literasi Buku KIA'],
 ]
@@ -41,6 +41,7 @@ function SecHead({ title, desc }) {
 
 export default function Landing() {
   const [filter, setFilter] = useState(filters[0])
+  const [aktif, setAktif] = useState(nav[0][1])
   const shown = filter === filters[0] ? jadwal : jadwal.filter((j) => j.tag === filter)
 
   return (
@@ -48,14 +49,12 @@ export default function Landing() {
       <header className="site-header">
         <div className="container">
           <Link to="/" className="brand"><img src={logo} alt="" />E-Posyandu</Link>
-          <div className="nav-group">
-            <nav className="nav-links" aria-label="Navigasi bagian">
-              {nav.map(([n, id]) => <a key={id} href={'#' + id}>{n}</a>)}
-            </nav>
-            <div className="nav-actions">
-              <Link to="/login" className="pill outline">Masuk</Link>
-              <Link to="/register" className="pill">Daftar Akun</Link>
-            </div>
+          <nav className="nav-links" aria-label="Navigasi bagian">
+            {nav.map(([n, id]) => <a key={id} href={'#' + id} className={aktif === id ? 'on' : undefined} aria-current={aktif === id ? 'location' : undefined} onClick={() => setAktif(id)}>{n}</a>)}
+          </nav>
+          <div className="nav-actions">
+            <Link to="/login" className="pill outline">Masuk</Link>
+            <Link to="/register" className="pill">Daftar Akun</Link>
           </div>
         </div>
       </header>
@@ -71,12 +70,12 @@ export default function Landing() {
             <div className="hero-svg"><img src={heroIllus} alt="Ilustrasi ibu dan balita di posyandu" /></div>
             <div className="nearest">
               <div className="nearest-top">
-                <span className="badge green"><span className="badge-dot" />Jadwal Terdekat RW-08</span>
+                <span className="badge green"><span className="badge-dot" />Jadwal Terdekat</span>
                 <span className="badge amber">Bawa Buku KIA &amp; KMS</span>
               </div>
               <div className="nearest-body">
                 <div className="date-mini"><small>DES</small><b>04</b></div>
-                <div><p className="nearest-title">Penimbangan Balita &amp; Pemeriksaan Ibu Hamil</p><p className="meta-sm">Balai Warga RW-08 • Jumat, 08:00 – 11:00 WIB</p></div>
+                <div><p className="nearest-title">Penimbangan Balita &amp; Pemeriksaan Ibu Hamil</p><p className="meta-sm">Balai Desa Sukamaju • Jumat, 08.00 - 11.00 WIB</p></div>
               </div>
             </div>
           </div>
@@ -111,7 +110,7 @@ export default function Landing() {
 
       <section className="sec" id="statistik">
         <div className="container">
-          <SecHead title="Statistik Kesehatan Ibu & Balita RW-08" desc="Data sasaran aktif di lingkungan Desa Sukamaju untuk kelompok Ibu Hamil, Bayi (0–11 bulan), dan Balita (12–59 bulan)." />
+          <SecHead title="Statistik Kesehatan Ibu & Balita Desa Sukamaju" desc="Data sasaran aktif di lingkungan Desa Sukamaju untuk kelompok Ibu Hamil, Bayi (0–11 bulan), dan Balita (12–59 bulan)." />
           <div className="grid3 stats">
             {stat.map(([label, n, unit, sub], i) => (
               <div className={'card stat' + (i === 0 ? ' hl' : '')} key={label}>
@@ -179,11 +178,7 @@ export default function Landing() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <div className="footer-brand">
-                <span className="brand-mark"><img src={icHeart} alt="" /></span>
-                <div><b>Posyandu Melati RW-08</b><small>Ibu Hamil &amp; Balita (0–59 Bulan)</small></div>
-              </div>
-              <p className="footer-desc">Prototipe tampilan informasi Posyandu Melati RW-08 khusus pelayanan kesehatan ibu hamil dan balita di lingkungan RW-08.</p>
+              <div className="footer-brand"><img src={logoFooter} alt="" /><b>E-Posyandu</b></div>
             </div>
             <div>
               <h3>Pintasan Bagian</h3>

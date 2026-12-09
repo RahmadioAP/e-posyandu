@@ -23,9 +23,10 @@ button{font:inherit;cursor:pointer}
 .site-header .container{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--jakarta);font-size:20px;font-weight:600;line-height:28px;color:#004d99}
 .brand img{width:77px;height:63px}
-.nav-group{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
-.nav-links{display:flex;flex-wrap:wrap;gap:40px;font-size:14px;font-weight:600;color:var(--n400)}
-.nav-links a:hover{color:var(--p400)}
+.nav-links{display:flex;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--n500);border-bottom:1px solid var(--n200)}
+.nav-links a{padding:10px 16px;margin-bottom:-1px;border-bottom:2px solid transparent}
+.nav-links a:hover,.nav-links a.on{color:var(--p400)}
+.nav-links a.on{border-color:var(--p400)}
 .nav-actions{display:flex;gap:10px}
 .pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--p400);background:var(--p400);color:#fff;font-weight:700;font-size:13px;line-height:15.6px;padding:9px 16px;white-space:nowrap}
 .pill.outline{background:#fff;border-color:var(--p200);color:var(--p500)}
@@ -122,12 +123,11 @@ button{font:inherit;cursor:pointer}
 .art .card-foot{padding:13.5px 20px;font-size:12px;font-weight:700;color:var(--p500)}
 
 .site-footer{background:var(--n500);padding:48px 0 32px;color:var(--n200);font-size:13px;line-height:20.8px}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.12)}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1.1fr;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.12)}
 .footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:11px}
-.brand-mark{width:44px;height:44px;border-radius:14px;background:var(--p100);border:1px solid var(--p200);display:grid;place-items:center}
-.footer-brand b{display:block;font-family:var(--jakarta);font-size:17px;font-weight:800;line-height:27.2px;color:#fff}
-.footer-brand small{font-size:12px;font-weight:600;color:var(--s300)}
-.footer-desc{color:var(--n300);max-width:380px}
+.footer-brand img{width:64px;height:64px}
+.footer-brand b{font-family:var(--jakarta);font-size:22px;font-weight:600;color:#fff}
+.site-footer .container{max-width:740px}
 .site-footer h3{font-size:12px;font-weight:700;line-height:15px;letter-spacing:.72px;text-transform:uppercase;color:var(--p300);margin-bottom:14px}
 .site-footer ul{list-style:none;display:flex;flex-direction:column;gap:8px}
 .site-footer ul a:hover{color:#fff}
@@ -209,5 +209,5 @@ input[type=radio],input[type=checkbox]{accent-color:#0075ff;width:16px;height:16
 @media(max-width:860px){
   .hero .container,.grid3,.grid4,.grid5,.footer-grid,.auth-card,.auth-card.flip,.two,.radios{grid-template-columns:1fr}
   .hero-text{padding-top:0}.hero h1{font-size:32px;line-height:40px}
-  .nav-links{gap:20px}.blue-panel{display:none}.auth{padding:16px}.form-side,.flip .form-side{padding:32px 20px}
+  .nav-links a{padding:8px 10px}.blue-panel{display:none}.auth{padding:16px}.form-side,.flip .form-side{padding:32px 20px}
 }
