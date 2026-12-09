@@ -441,6 +441,7 @@
 .det-grid sup{font-size:11px;font-weight:400;margin-left:6px;color:var(--n400)}
 .det-status{display:flex;align-items:center;gap:8px;background:var(--s100);border:1px solid var(--s200);border-radius:6px;padding:8px 14px;font-size:14px;color:var(--s500)}
 .det-status img{width:18px}.det-status span{margin-left:auto;font-size:11px;font-weight:600}
+.det-status.pantauan{background:var(--d100);border-color:var(--d100);color:var(--d200)}.det-status.pembinaan{background:var(--w100);border-color:var(--w100);color:var(--w200)}
 .det-note{background:var(--n100);border-radius:6px;padding:8px 14px;font-size:12px}
 .det-id{font-size:10px;color:var(--n400)}
 

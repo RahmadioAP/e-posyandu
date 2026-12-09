@@ -1,30 +1,38 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate } from './ui.jsx'
-import { RowMenu, useHapus } from './DaftarIbu.jsx'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate, STATUS, Muat } from './ui.jsx'
+import { RowMenu, hapus } from './DaftarIbu.jsx'
 import { BalitaModal } from './forms.jsx'
-import { balita } from './data.js'
+import { useApi } from '../api.js'
+import { tglPanjang, tglPendek, hariIni } from '../format.js'
 
-const empty = { status: '', jk: '', gizi: '', stunting: '', bb: '' }
+const empty = { status: '', jk: '', kondisi: '', usia: '', kunjungan: '' }
+const toneStatus = { sehat: 'green', pembinaan: 'orange', pantauan: 'red' }
+const jkLabel = { L: 'Laki-laki', P: 'Perempuan' }
+const kelompok = (u) => (u < 12 ? '0–11 bulan' : u < 24 ? '12–23 bulan' : '24–59 bulan')
 
 export default function DaftarBalita() {
   const navigate = useNavigate()
+  const { data, error, muat } = useApi('/balita')
   const [q, setQ] = useState('')
   const [f, setF] = useState(empty)
   const [applied, setApplied] = useState({ q: '', ...empty })
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(null)
-  const [ada, hapus] = useHapus()
+  const [err, setErr] = useState('')
   const set = (k) => (v) => setF({ ...f, [k]: v })
 
-  const rows = balita.filter((r) => ada(r) &&
-    r.nama.toLowerCase().includes(applied.q.toLowerCase()) &&
+  const semua = data ?? []
+  const bulanIni = hariIni().slice(0, 7)
+  const rows = semua.filter((r) =>
+    [r.nama, r.ibu, r.ayah].join(' ').toLowerCase().includes(applied.q.toLowerCase()) &&
     (!applied.status || (applied.status === 'Aktif') === r.aktif) &&
-    (!applied.jk || r.jk === applied.jk) &&
-    (!applied.gizi || r.tags.some(([t]) => t === applied.gizi)) &&
-    (!applied.stunting || r.tags.some(([t]) => t === applied.stunting)) &&
-    (!applied.bb || r.tags.some(([t]) => t === applied.bb)))
+    (!applied.jk || jkLabel[r.jk] === applied.jk) &&
+    (!applied.kondisi || STATUS[r.status] === applied.kondisi) &&
+    (!applied.usia || kelompok(r.usia) === applied.usia) &&
+    (!applied.kunjungan || (applied.kunjungan === 'Sudah ditimbang bulan ini') === Boolean(r.kunjungan?.startsWith(bulanIni))))
   const pg = paginate(rows, page)
+  const hitung = (s) => semua.filter((r) => r.aktif && r.status === s).length
 
   return (
     <div className="kpage">
@@ -37,10 +45,10 @@ export default function DaftarBalita() {
       </div>
 
       <div className="stat-grid">
-        <StatCard label="Total Terdaftar" value="142" icon="people" tone="dark" />
-        <StatCard label="Total Balita Aktif" value="95" icon="baby-face-green" tone="green" />
-        <StatCard label="Perlu Pembinaan" value="3" unit="Ibu" icon="warning-orange" tone="orange" />
-        <StatCard label="Perlu Pantauan" value="3" unit="Ibu" icon="eye-red" tone="red" />
+        <StatCard label="Total Terdaftar" value={semua.length} icon="people" tone="dark" />
+        <StatCard label="Total Balita Aktif" value={semua.filter((r) => r.aktif).length} icon="baby-face-green" tone="green" />
+        <StatCard label="Perlu Pembinaan" value={hitung('pembinaan')} unit="Balita" icon="warning-orange" tone="orange" />
+        <StatCard label="Perlu Pantauan" value={hitung('pantauan')} unit="Balita" icon="eye-red" tone="red" />
       </div>
 
       <form className="kcard kfilters" noValidate onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
@@ -51,36 +59,38 @@ export default function DaftarBalita() {
           <DateFilter label="Tgl Kunjungan" />
         </div>
         <div className="filter-row balita-b">
-          <Select label="Status Gizi" options={['Gizi Baik', 'Gizi Kurang', 'Obesitas']} value={f.gizi} onChange={set('gizi')} />
-          <Select label="Status Stunting" options={['Tinggi', 'TB Pendek']} value={f.stunting} onChange={set('stunting')} />
-          <Select label="Status Berat Badan" options={['BB Normal', 'BB Lebih', 'BB Kurang']} value={f.bb} onChange={set('bb')} />
+          <Select label="Kondisi" options={Object.values(STATUS)} value={f.kondisi} onChange={set('kondisi')} />
+          <Select label="Kelompok Usia" options={['0–11 bulan', '12–23 bulan', '24–59 bulan']} value={f.usia} onChange={set('usia')} />
+          <Select label="Penimbangan" options={['Sudah ditimbang bulan ini', 'Belum ditimbang bulan ini']} value={f.kunjungan} onChange={set('kunjungan')} />
           <button type="reset" className="kbtn reset" onClick={() => { setQ(''); setF(empty); setApplied({ q: '', ...empty }) }}>Reset</button>
           <button type="submit" className="kbtn green"><Img name="filter" />Terapkan</button>
         </div>
       </form>
 
+      {err && <p className="form-msg" role="alert">{err}</p>}
       <div className="kcard ktable-wrap">
         <table className="ktable balita">
           <thead><tr><th>Nama Peserta</th><th>NIK</th><th>Tempat,<br />Tanggal Lahir</th><th>Alamat &amp; RT/RW</th><th>Kunjungan<br />Terakhir</th><th>Kondisi</th><th>Aksi</th></tr></thead>
           <tbody>
             {pg.rows.map((r) => (
               <tr key={r.id}>
-                <td><Link to={r.id} className="person"><span className="kavatar"><Img name="avatar-balita" /></span><b className="big">{r.nama}</b></Link></td>
-                <td className="mono">{r.nik}</td>
-                <td>{r.lahir}</td>
-                <td>{r.alamat}<small>{r.rt}</small></td>
-                <td><span className="visit ok"><Img name="check-green" />{r.kunjungan}</span></td>
-                <td><div className="tags">{r.tags.map(([t, c]) => <Badge key={t} tone={c}>{t}</Badge>)}</div></td>
-                <td><RowMenu onDetail={() => navigate(r.id)} onEdit={() => setModal(r)} onDelete={() => hapus(r)} /></td>
+                <td><Link to={String(r.id)} className="person"><span className="kavatar"><Img name="avatar-balita" /></span><b className="big">{r.nama}</b></Link></td>
+                <td className="mono">{r.nik ?? '—'}</td>
+                <td>{r.tempat_lahir ? `${r.tempat_lahir}, ` : ''}{tglPanjang(r.tgl_lahir)}</td>
+                <td>{r.alamat}<small>{r.rt_rw}</small></td>
+                <td>{r.kunjungan ? <span className="visit ok"><Img name="check-green" />{tglPendek(r.kunjungan)}</span> : <span className="muted">Belum ada</span>}</td>
+                <td><div className="tags"><Badge tone={toneStatus[r.status]}>{STATUS[r.status]}</Badge><Badge tone="gray">{r.usia} bln</Badge></div></td>
+                <td><RowMenu onDetail={() => navigate(String(r.id))} onEdit={() => navigate(String(r.id), { state: { ubah: true } })} onDelete={() => hapus(`/balita/${r.id}`, r.nama, setErr, muat)} /></td>
               </tr>
             ))}
-            {!pg.rows.length && <tr><td colSpan={7} className="empty">Tidak ada balita yang cocok dengan filter.</td></tr>}
+            {data && !pg.rows.length && <tr><td colSpan={7} className="empty">{semua.length ? 'Tidak ada balita yang cocok dengan filter.' : 'Belum ada data balita. Klik Tambah Balita untuk mendaftarkan.'}</td></tr>}
+            {!data && <tr><td colSpan={7} className="empty"><Muat error={error} /></td></tr>}
           </tbody>
         </table>
-        <Pagination {...pg} onPage={setPage} />
+        <Pagination {...pg} unit="balita" onPage={setPage} />
       </div>
 
-      {modal && <BalitaModal data={modal.id ? modal : null} onClose={() => setModal(null)} />}
+      {modal && <BalitaModal data={null} onClose={() => setModal(null)} onSaved={(id) => navigate(String(id))} />}
     </div>
   )
 }

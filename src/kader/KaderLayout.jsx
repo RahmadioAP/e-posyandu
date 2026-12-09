@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import { Img, MaskIcon } from './ui.jsx'
-import { TANGGAL } from './data.js'
 import { useAkun } from '../auth.jsx'
 import './kader.css'
 
@@ -10,6 +9,12 @@ const master = [['ibu-hamil', 'nav-ibu', 'Data Ibu Hamil'], ['balita', 'nav-bali
 
 function Item({ to, icon, label, end }) {
   return <NavLink to={to} end={end} className="knav" title={label}><MaskIcon name={icon} /><span className="knav-txt">{label}</span></NavLink>
+}
+
+// mis. "Kamis, 10 Desember 2026 13:05 WIB"
+const sekarang = () => {
+  const d = new Date()
+  return `${d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB`
 }
 
 export default function KaderLayout() {
@@ -20,6 +25,8 @@ export default function KaderLayout() {
   const [mini, setMini] = useState(isDetail)
   const [menu, setMenu] = useState(false)
   useEffect(() => setMini(isDetail), [isDetail])
+  const [waktu, setWaktu] = useState(sekarang)
+  useEffect(() => { const t = setInterval(() => setWaktu(sekarang()), 30000); return () => clearInterval(t) }, [])
 
   return (
     <div className={'kdash' + (mini ? ' mini' : '')}>
@@ -40,7 +47,7 @@ export default function KaderLayout() {
       </aside>
       <div className="kmain">
         <header className="khead">
-          <p>{TANGGAL}</p>
+          <p>{waktu}</p>
           <div className="kuser">
             <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu">
               <span className="kavatar"><Img name="avatar-kader" /></span>

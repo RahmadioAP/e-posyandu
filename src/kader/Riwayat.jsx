@@ -1,9 +1,15 @@
 import { useState } from 'react'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate } from './ui.jsx'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate, STATUS, Muat } from './ui.jsx'
 import { PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
-import { pemeriksaan } from './data.js'
+import { useApi } from '../api.js'
+import { tglPendek, angka } from '../format.js'
 
 const statusTone = { Sehat: 'green-soft', 'Perlu Pantauan': 'red-wide', 'Perlu Pembinaan': 'orange-wide' }
+
+// Bentuk baris tabel dari data pemeriksaan API.
+const baris = (p) => p.jenis === 'balita'
+  ? { ...p, jenis: 'Balita', status: STATUS[p.status], tgl: tglPendek(p.tanggal), hasil: `${angka(p.bb)} kg • ${angka(p.tb)} cm`, sub: `LK ${angka(p.lk)} cm • ${p.usia.bulan} bulan` }
+  : { ...p, jenis: 'Ibu Hamil', status: STATUS[p.status], tgl: tglPendek(p.tanggal), hasil: `${angka(p.bb)} kg • ${p.sistolik}/${p.diastolik} mmHg`, sub: `LILA ${angka(p.lila)} cm • ${p.usia?.minggu ?? '—'} minggu` }
 const tabs = [['', 'Semua'], ['Balita', 'Balita'], ['Ibu Hamil', 'Ibu Hamil']]
 
 export default function Riwayat() {
@@ -13,6 +19,8 @@ export default function Riwayat() {
   const [tab, setTab] = useState('')
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(null)
+  const { data, error, muat } = useApi('/pemeriksaan')
+  const pemeriksaan = (data ?? []).map(baris)
 
   const base = pemeriksaan.filter((r) =>
     (r.nama + r.nik).toLowerCase().includes(applied.q.toLowerCase()) &&
@@ -31,10 +39,10 @@ export default function Riwayat() {
       </div>
 
       <div className="stat-grid">
-        <StatCard label="Total Pemeriksaan" value="128" icon="record" tone="blue-num" />
-        <StatCard label="Pemeriksaan Balita" value="86" icon="baby" tone="green" />
-        <StatCard label="Pemeriksaan Ibu Hamil" value="42" icon="mother" tone="blue-num" />
-        <StatCard label="Perlu Tindak Lanjut" value="8" icon="warning" tone="orange" />
+        <StatCard label="Total Pemeriksaan" value={pemeriksaan.length} icon="record" tone="blue-num" />
+        <StatCard label="Pemeriksaan Balita" value={pemeriksaan.filter((r) => r.jenis === 'Balita').length} icon="baby" tone="green" />
+        <StatCard label="Pemeriksaan Ibu Hamil" value={pemeriksaan.filter((r) => r.jenis === 'Ibu Hamil').length} icon="mother" tone="blue-num" />
+        <StatCard label="Perlu Tindak Lanjut" value={pemeriksaan.filter((r) => r.status !== 'Sehat').length} icon="warning" tone="orange" />
       </div>
 
       <form className="kcard kfilters" noValidate onSubmit={(e) => { e.preventDefault(); setApplied({ q, ...f }); setPage(1) }}>
@@ -60,26 +68,27 @@ export default function Riwayat() {
           <tbody>
             {pg.rows.map((r) => (
               <tr key={r.id}>
-                <td>{r.tgl}<small>Ibu Siti Rahmawati</small></td>
+                <td>{r.tgl}<small>{r.pemeriksa ?? '—'}</small></td>
                 <td><b className="nm">{r.nama}</b><small>NIK: {r.nik}</small></td>
                 <td><Badge tone={r.jenis === 'Balita' ? 'green-soft' : 'blue-wide'}>{r.jenis}</Badge></td>
                 <td><b className="res">{r.hasil}</b><small>{r.sub}</small></td>
                 <td><Badge tone={statusTone[r.status]}>{r.status}</Badge></td>
                 <td className="row-actions">
-                  <button type="button" className="mini-btn blue" onClick={() => setModal({ type: 'detail', jenis: r.jenis })}>Detail</button>
-                  <button type="button" className="mini-btn" onClick={() => setModal({ type: 'edit', jenis: r.jenis })}>Edit</button>
+                  <button type="button" className="mini-btn blue" onClick={() => setModal({ type: 'detail', id: r.id })}>Detail</button>
+                  <button type="button" className="mini-btn" onClick={() => setModal({ type: 'edit', data: (data ?? []).find((p) => p.id === r.id) })}>Edit</button>
                 </td>
               </tr>
             ))}
-            {!pg.rows.length && <tr><td colSpan={6} className="empty">Tidak ada pemeriksaan yang cocok.</td></tr>}
+            {data && !pg.rows.length && <tr><td colSpan={6} className="empty">{pemeriksaan.length ? 'Tidak ada pemeriksaan yang cocok.' : 'Belum ada pemeriksaan tercatat.'}</td></tr>}
+            {!data && <tr><td colSpan={6} className="empty"><Muat error={error} /></td></tr>}
           </tbody>
         </table>
         <Pagination {...pg} unit="pemeriksaan" onPage={setPage} />
       </div>
 
-      {modal?.type === 'tambah' && <PemeriksaanModal onClose={() => setModal(null)} />}
-      {modal?.type === 'edit' && <PemeriksaanModal edit jenis={modal.jenis} onClose={() => setModal(null)} />}
-      {modal?.type === 'detail' && <PemeriksaanDetail jenis={modal.jenis} onClose={() => setModal(null)} onEdit={() => setModal({ type: 'edit', jenis: modal.jenis })} />}
+      {modal?.type === 'tambah' && <PemeriksaanModal onClose={() => setModal(null)} onSaved={muat} />}
+      {modal?.type === 'edit' && <PemeriksaanModal edit={modal.data} onClose={() => setModal(null)} onSaved={muat} />}
+      {modal?.type === 'detail' && <PemeriksaanDetail id={modal.id} onClose={() => setModal(null)} onSaved={muat} />}
     </div>
   )
 }

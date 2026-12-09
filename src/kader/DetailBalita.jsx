@@ -1,63 +1,65 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Img, Btn, Badge } from './ui.jsx'
+import { Img, Btn, Badge, STATUS, Muat } from './ui.jsx'
 import { BalitaModal, PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
-import { RiskBanner, Metric, RiwayatTable } from './DetailIbu.jsx'
-import { balita, riwayatBalita } from './data.js'
+import { BannerPenilaian, Metric, RiwayatTable, selisih, useModalAwal } from './DetailIbu.jsx'
+import { useApi } from '../api.js'
+import { tglPanjang, angka } from '../format.js'
 
-// Grafik KMS BB/U: zona standar dari Figma, plot berat 10–15 bulan.
-const X = (m) => 80 + (m - 10) * 80
-const Y = (kg) => 196 - (kg - 8) * 40
-const plot = [[10, 7.6], [11, 8.1], [12, 8.4], [13, 8.4], [14, 8.4], [14.6, 8.35]]
-export function Kms() {
+// Grafik berat badan menurut usia dari pemeriksaan anak. Titik hijau = naik (N), merah = tidak naik (T).
+// shortcut: belum ada kurva standar WHO (butuh tabel z-score BB/U); tambahkan saat penilaian z-score dibuat.
+export function Kms({ riwayat, nama }) {
+  const pts = riwayat.filter((p) => p.bb != null)
+  if (pts.length < 2) return <p className="muted">Grafik tampil setelah ada minimal dua kali penimbangan.</p>
+  const u0 = Math.min(...pts.map((p) => p.usia)), u1 = Math.max(u0 + 4, ...pts.map((p) => p.usia))
+  const b0 = Math.floor(Math.min(...pts.map((p) => p.bb)) - 0.5), b1 = Math.ceil(Math.max(...pts.map((p) => p.bb)) + 0.5)
+  const X = (u) => 60 + ((u - u0) / (u1 - u0)) * 440
+  const Y = (kg) => 220 - ((kg - b0) / (b1 - b0)) * 200
+  const langkah = Math.max(1, Math.round((b1 - b0) / 4))
+  const yTicks = Array.from({ length: Math.floor((b1 - b0) / langkah) + 1 }, (_, i) => b0 + i * langkah)
+  const xTicks = [...new Set(pts.map((p) => p.usia))]
   return (
-    <svg viewBox="0 0 520 248" className="kms" role="img" aria-label="Grafik KMS berat badan menurut usia, 10 sampai 15 bulan">
-      <path d={`M40 ${Y(10.3)} L520 ${Y(12.2)} L520 ${Y(9.6)} L40 ${Y(8.7)}Z`} fill="#cfe7da" />
-      <path d={`M40 ${Y(8.7)} L520 ${Y(9.6)} L520 ${Y(8.8)} L40 ${Y(8.2)}Z`} fill="#fbe7c3" />
-      <path d={`M40 ${Y(8.2)} L520 ${Y(8.8)} L520 230 L40 230Z`} fill="#f7d9dc" />
-      <path d={`M40 ${Y(10.3)} L520 ${Y(12.2)}`} stroke="#15803d" strokeWidth="1.5" fill="none" />
-      <path d={`M40 ${Y(8.7)} L520 ${Y(9.6)}`} stroke="#d97706" strokeWidth="1.5" fill="none" />
-      <path d={`M40 ${Y(8.2)} L520 ${Y(8.8)}`} stroke="#ba1a1a" strokeWidth="1.5" fill="none" />
-      {[12, 11, 10, 9, 8].map((k) => <text key={k} x="6" y={Y(k) + 4} className="kms-y">{k} kg</text>)}
-      {[10, 11, 12, 13, 14].map((m) => <text key={m} x={X(m) - 14} y="242" className="kms-x">{m} Bln</text>)}
-      <text x={X(15) - 40} y="242" className="kms-x now">15 Bln (Kini)</text>
-      <line x1={X(14)} y1="10" x2={X(14)} y2="222" stroke="#ba1a1a" strokeDasharray="4 3" />
-      <polyline points={plot.map(([m, k]) => `${X(m)},${Y(k)}`).join(' ')} fill="none" stroke="#ba1a1a" strokeWidth="2.5" />
-      <polyline points={`${X(14)},${Y(8.4)} ${X(15)},${Y(8.85)}`} fill="none" stroke="#15803d" strokeWidth="1.5" strokeDasharray="3 3" />
-      {plot.slice(0, 5).map(([m, k], i) => <circle key={m} cx={X(m)} cy={Y(k)} r={i === 4 ? 6 : 4} fill={i === 4 ? '#ba1a1a' : i > 1 ? '#fde68a' : '#fff'} stroke={i > 1 && i < 4 ? '#d97706' : i === 4 ? '#f7c3c8' : '#15803d'} strokeWidth="2" />)}
-      <text x={X(14) - 50} y={Y(8.4) - 8} className="kms-note orange">8.5 kg (T1)</text>
-      <text x={X(14) + 10} y={Y(9) - 4} className="kms-note red">8.4 kg (2T)</text>
+    <svg viewBox="0 0 520 248" className="kms" role="img" aria-label={`Grafik berat badan ${nama} menurut usia`}>
+      {yTicks.map((k) => <g key={k}><line x1="50" x2="510" y1={Y(k)} y2={Y(k)} stroke="#e2e7ea" /><text x="6" y={Y(k) + 4} className="kms-y">{k} kg</text></g>)}
+      {xTicks.map((u) => <text key={u} x={X(u) - 14} y="242" className="kms-x">{u} Bln</text>)}
+      <polyline points={pts.map((p) => `${X(p.usia)},${Y(p.bb)}`).join(' ')} fill="none" stroke="#1565c0" strokeWidth="2.5" />
+      {pts.map((p) => <circle key={p.id} cx={X(p.usia)} cy={Y(p.bb)} r="5" fill="#fff" stroke={p.tren === 'T' ? '#ba1a1a' : '#15803d'} strokeWidth="2.5" />)}
+      <text x={X(pts.at(-1).usia) - 40} y={Y(pts.at(-1).bb) - 10} className={'kms-note ' + (pts.at(-1).tren === 'T' ? 'red' : 'orange')}>{angka(pts.at(-1).bb)} kg ({pts.at(-1).tren ?? '-'})</text>
     </svg>
   )
 }
 
-const nilai = {
-  sehat: [['gizi', 'Status Gizi', '-2.2 SD', 'Normal', 'green'], ['ruler', 'Status Stunting', '2.7 SD', 'Normal', 'green'], ['balance', 'Status Berat Badan', '-2.5 SD', 'Normal', 'green']],
-  risiko: [['gizi', 'Status Gizi', '- 3.5 SD', 'Gizi Kurang', 'red'], ['ruler', 'Status Stunting', '- 2.3 SD', 'Pendek', 'orange'], ['balance', 'Status Berat Badan', '- 1.3 SD', 'Normal', 'green']],
-}
+const jkLabel = { L: 'Laki - Laki', P: 'Perempuan' }
 
 export default function DetailBalita() {
   const { id } = useParams()
-  const b = balita.find((r) => r.id === id) ?? balita[1]
-  const [modal, setModal] = useState(null)
-  const risiko = b.kondisi === 'risiko'
+  const { data: b, error, muat } = useApi(`/balita/${id}`)
+  const [modal, setModal] = useModalAwal({ ubah: 'edit' })
+
+  if (!b) return <div className="kpage"><Link to="/kader/balita" className="back"><Img name="arrow-left" />Kembali ke Daftar Balita</Link><Muat error={error} /></div>
+
+  const akhir = b.riwayat.at(-1)
+  const sebelum = b.riwayat.at(-2)
+  const pn = b.penilaian
+  const tren = { N: ['Naik (N)', 'green'], T: [b.penilaian?.status === 'pantauan' ? 'Tidak Naik 2x (2T)' : 'Tidak Naik (T)', b.penilaian?.status === 'pantauan' ? 'red' : 'orange'] }[pn?.tren] ?? ['Belum dapat dinilai', 'green']
+  const nilai = [
+    ['balance', 'Tren Berat Badan (KMS)', akhir ? `${angka(akhir.bb)} kg` : '—', tren[0], tren[1]],
+    ['scale', 'Perubahan dari Kunjungan Sebelumnya', selisih(akhir, sebelum, 'bb') ?? '—', sebelum ? (akhir.bb > sebelum.bb ? 'Naik' : 'Tetap/Turun') : '—', !sebelum || akhir.bb > sebelum.bb ? 'green' : 'orange'],
+    ['gizi', 'Status Pemeriksaan', akhir ? tglPanjang(akhir.tanggal) : '—', STATUS[pn?.status] ?? '—', { pantauan: 'red', pembinaan: 'orange' }[pn?.status] ?? 'green'],
+  ]
 
   return (
     <div className="kpage">
       <Link to="/kader/balita" className="back"><Img name="arrow-left" />Kembali ke Daftar Balita</Link>
 
-      {risiko && <RiskBanner icon="warning" tone="orange-red" judul="Kondisi Risiko yang Ditemukan" label="2 Kondisi" items={[
-        ['- 3.5 SD', 'Gizi Kurang', 'BB/TB atau BB/PB', '', 'red'],
-        ['- 2.3 SD', 'Pendek', 'TB/U atau PB/U', '', 'orange'],
-        ['- 1.3 SD', 'Normal', 'BB/U', '', 'green'],
-      ]} />}
+      <BannerPenilaian penilaian={pn} judul="Kondisi Risiko yang Ditemukan" />
 
       <section className="kcard profile">
         <div className="profile-top">
           <span className="profile-ava green"><Img name="avatar-balita" /></span>
           <div>
-            <h1>Muhammad Al-Fatih</h1>
-            <p className="tags"><Badge tone="blue">Laki - Laki</Badge><Badge tone="green-dot">Aktif</Badge></p>
+            <h1>{b.nama}</h1>
+            <p className="tags"><Badge tone="blue">{jkLabel[b.jk]}</Badge><Badge tone={b.usia < 60 ? 'green-dot' : 'gray'}>{b.usia < 60 ? 'Aktif' : 'Tidak Aktif'}</Badge></p>
           </div>
           <div className="actions">
             <Btn kind="ghost" icon="edit" onClick={() => setModal('edit')}>Ubah Data</Btn>
@@ -65,8 +67,8 @@ export default function DetailBalita() {
           </div>
         </div>
         <div className="info-strips balita">
-          <dl className="strip sm"><div><dt>Nomor Induk Kependudukan</dt><dd>3201142510230004</dd></div><div><dt>Tanggal &amp; Tempat Lahir</dt><dd>15 Mei 2022 (Bogor)</dd></div></dl>
-          <dl className="strip sm"><div><dt>BB Saat Lahir</dt><dd>3.2 kg</dd></div><div><dt>TB Saat Lahir</dt><dd>49.5 cm</dd></div><div><dt>Lingkar Kepala</dt><dd>34 cm</dd></div></dl>
+          <dl className="strip sm"><div><dt>Nomor Induk Kependudukan</dt><dd>{b.nik ?? '—'}</dd></div><div><dt>Tanggal &amp; Tempat Lahir</dt><dd>{tglPanjang(b.tgl_lahir)}{b.tempat_lahir && ` (${b.tempat_lahir})`}</dd></div></dl>
+          <dl className="strip sm"><div><dt>BB Saat Lahir</dt><dd>{angka(b.bb_lahir, 2)} kg</dd></div><div><dt>TB Saat Lahir</dt><dd>{angka(b.tb_lahir)} cm</dd></div><div><dt>Lingkar Kepala</dt><dd>{angka(b.lk_lahir)} cm</dd></div></dl>
         </div>
       </section>
 
@@ -74,27 +76,27 @@ export default function DetailBalita() {
         <div className="col">
           <section className="kcard family">
             <h2>Biodata Orang Tua</h2>
-            <div className="fam-box row tight"><div><p className="fam-name sm">Ibu Rahmawati</p><small>Ibu Rumah Tangga</small></div><a className="kbtn green" href="https://wa.me/" target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a></div>
-            <div className="fam-box tight"><p className="fam-name sm">Bpk. Hendra Saputra</p><small>Petani / Wiraswasta</small></div>
-            <div className="fam-box tight"><p className="pin"><Img name="pin" />Alamat Tinggal</p><p className="fam-addr">RT 02 / RW 04, Dusun Sukamaju, Desa Sukamaju</p></div>
+            <div className="fam-box row tight"><div><p className="fam-name sm">{/^ibu\s/i.test(b.ibu) ? b.ibu : `Ibu ${b.ibu}`}</p><small>NIK: {b.nik_ibu}</small></div>{b.wa_ibu && <a className="kbtn green" href={`https://wa.me/62${b.wa_ibu.replace(/^0/, '')}`} target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a>}</div>
+            <div className="fam-box tight"><p className="fam-name sm">{b.ayah ? `Bpk. ${b.ayah}` : 'Nama ayah belum diisi'}</p><small>{b.pekerjaan_ayah ?? '—'}</small></div>
+            <div className="fam-box tight"><p className="pin"><Img name="pin" />Alamat Tinggal</p><p className="fam-addr">{[b.alamat, b.rt_rw].filter(Boolean).join(' - ')}</p></div>
           </section>
           <section className="kcard kms-card">
-            <h2>Grafik Pertumbuhan KMS Digital (Berat Badan menurut Usia - BB/U Laki-Laki)</h2>
-            <p className="muted">Memperlihatkan tren lintasan pertumbuhan 6 bulan terakhir: Perhatikan garis melandai mendatar lalu menukik turun (Status 2T).</p>
-            <ul className="kms-legend"><li><i className="green" />Standar Normal (+2 s/d -2 SD)</li><li><i className="yellow" />Garis Kuning (-2 s/d -3 SD)</li><li><i className="red" />BGM (&lt; -3 SD)</li><li><i className="dot" />Plot Kenzo</li></ul>
-            <div className="kms-box"><Kms /></div>
+            <h2>Grafik Pertumbuhan KMS Digital (Berat Badan menurut Usia - BB/U {b.jk === 'L' ? 'Laki-Laki' : 'Perempuan'})</h2>
+            <p className="muted">Lintasan berat badan dari setiap penimbangan. Perhatikan titik merah: berat tidak naik dari kunjungan sebelumnya.</p>
+            <ul className="kms-legend"><li><i className="green" />Naik (N)</li><li><i className="red" />Tidak Naik (T)</li><li><i className="dot" />Plot {b.nama.split(' ')[0]}</li></ul>
+            <div className="kms-box"><Kms riwayat={b.riwayat} nama={b.nama} /></div>
           </section>
         </div>
         <div className="col">
           <div className="metric-grid">
-            <Metric icon="scale" label="BERAT BADAN" value="45.7" unit="kg" note="14 Oktober 2024 (Bulan ke-29)" tag="+0.3 kg" tone="blue" />
-            <Metric icon="tape" label="TINGGI BADAN" value="168.5" unit="cm" note="Pengukuran telentang mikrotoa" tag="+0.5 cm" tone="green" />
-            <Metric icon="head" label="LINGKAR KEPALA" value="18.7" unit="CM" note="Rentang lingkar normal seusia" tag="Stabil" tone="green" />
-            <Metric icon="hand" label="LINGKAR LENGAN" value="25.0" unit="cm" note="Rentang lingkar normal seusia" tag="Stabil" tone="blue" />
+            <Metric icon="scale" label="BERAT BADAN" value={angka(akhir?.bb)} unit="kg" note={akhir ? `${tglPanjang(akhir.tanggal)} (Bulan ke-${akhir.usia})` : 'Belum ada pemeriksaan'} tag={selisih(akhir, sebelum, 'bb')} tone={pn?.tren === 'T' ? 'orange' : 'blue'} alert={pn?.tren === 'T'} />
+            <Metric icon="tape" label="TINGGI BADAN" value={angka(akhir?.tb)} unit="cm" note="Pengukuran telentang / berdiri" tag={selisih(akhir, sebelum, 'tb')} tone="green" />
+            <Metric icon="head" label="LINGKAR KEPALA" value={angka(akhir?.lk)} unit="cm" note="Diukur setiap kunjungan" tag={selisih(akhir, sebelum, 'lk')} tone="green" />
+            <Metric icon="hand" label="LINGKAR LENGAN" value={angka(akhir?.lila)} unit="cm" note="Lingkar lengan atas (LILA)" tone="blue" />
           </div>
           <section className="kcard assess">
             <div className="riwayat-head"><h2>Hasil Penilaian Pertumbuhan Balita</h2><span className="chip sm">Kunjungan Terakhir</span></div>
-            {nilai[risiko ? 'risiko' : 'sehat'].map(([icon, t, v, s, tone]) => (
+            {nilai.map(([icon, t, v, s, tone]) => (
               <div key={t} className={'assess-row ' + tone}>
                 <span className="assess-ico"><Img name={icon} /></span>
                 <div><p>{t}</p><b>{v}</b></div>
@@ -105,11 +107,13 @@ export default function DetailBalita() {
         </div>
       </div>
 
-      <RiwayatTable head={['Tanggal Kunjungan', 'Usia', 'Berat (BB)', 'Tinggi (TB)', 'Lingkar Kepala', 'LILA', 'Kader']} rows={riwayatBalita} total={4} onView={() => setModal('lihat')} />
+      <RiwayatTable head={['Tanggal Kunjungan', 'Usia', 'Berat (BB)', 'Tinggi (TB)', 'Lingkar Kepala', 'LILA', 'Kader']}
+        rows={b.riwayat.toReversed().map((p) => ({ id: p.id, cells: [tglPanjang(p.tanggal), `${p.usia} bln`, `${angka(p.bb)} kg`, `${angka(p.tb)} cm`, `${angka(p.lk)} cm`, `${angka(p.lila)} cm`, p.pemeriksa ?? '—'] }))}
+        onView={(pid) => setModal({ lihat: pid })} />
 
-      {modal === 'edit' && <BalitaModal data={b} onClose={() => setModal(null)} />}
-      {modal === 'periksa' && <PemeriksaanModal jenis="Balita" onClose={() => setModal(null)} />}
-      {modal === 'lihat' && <PemeriksaanDetail jenis="Balita" onClose={() => setModal(null)} />}
+      {modal === 'edit' && <BalitaModal data={b} onClose={() => setModal(null)} onSaved={muat} />}
+      {modal === 'periksa' && <PemeriksaanModal jenis="Balita" pesertaId={b.id} onClose={() => setModal(null)} onSaved={muat} />}
+      {modal?.lihat && <PemeriksaanDetail id={modal.lihat} onClose={() => setModal(null)} onSaved={muat} />}
     </div>
   )
 }

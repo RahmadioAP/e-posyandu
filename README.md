@@ -59,6 +59,19 @@ Akun contoh dari `npm run db:seed` (kata sandinya ada di `server/seed.js`, konst
 
 Kode Posyandu contoh: `SUKAMAJU-04`.
 
+## Status pemeriksaan otomatis
+
+Setiap pemeriksaan dinilai otomatis oleh server (`server/risiko.js`). Hasilnya **Sehat**, **Perlu Pembinaan**, atau **Perlu Pantauan**.
+
+| Peserta | Perlu Pantauan | Perlu Pembinaan |
+|---|---|---|
+| Ibu hamil | Tensi ≥ 140/90, LILA < 23 cm, atau Hb < 11 g/dL | LILA 23–23,4 cm, atau berat naik < 1 kg/bulan (setelah trimester 1) |
+| Balita (metode KMS N/T) | Berat tidak naik 2 kunjungan berturut-turut (2T) | Berat tidak naik dari kunjungan sebelumnya (T) |
+
+Kalau satu pemeriksaan diubah, pemeriksaan sesudahnya ikut dinilai ulang. Status gizi dan stunting berbasis z-score WHO belum dihitung.
+
+Jalankan tes aturan ini dengan `npm test`.
+
 ## Mengubah struktur database
 
 Buat file SQL baru di `server/migrations/` dengan nomor berikutnya, misalnya `002_tambah_kolom.sql`, lalu jalankan `npm run db:migrate`.

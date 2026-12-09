@@ -65,7 +65,8 @@ export default function Profil() {
         </ul>
       </section>
 
-      {ubah && <IbuModal data={{ nama: IBU.lengkap.replace('Ibu ', ''), nik: IBU.nik, lahir: '12-04-1998', suami: IBU.suami, alamat: IBU.alamat.split(' - ')[0], rt: IBU.alamat.split(' - ')[1] }} note="Wajib diisi" onClose={() => setUbah(false)} />}
+      {/* shortcut: belum tersimpan ke server; disambungkan ke data akun warga di Tahap 3d */}
+      {ubah && <IbuModal data={{ nama: IBU.lengkap.replace('Ibu ', ''), nik: IBU.nik, tgl_lahir: '1998-04-12', suami: IBU.suami.replace('Bpk. ', ''), wa: IBU.wa, alamat: IBU.alamat }} note="Wajib diisi" kirimData={async () => ({})} onClose={() => setUbah(false)} />}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 // Mengisi data contoh untuk pengembangan dan demo. Hanya berjalan bila database masih kosong.
 import { pool } from './db.js'
 import { hashSandi } from './auth.js'
+import { hitungUlang } from './risiko.js'
 
 const DEMO_SANDI = 'posyandu123'
 
@@ -26,15 +27,15 @@ try {
     // Akun contoh: semua memakai kata sandi DEMO_SANDI. Hanya untuk pengembangan.
     const password_hash = await hashSandi(DEMO_SANDI)
     const koordinator = await ins('kader', { posyandu_id, nama: 'Ibu Hj. Siti Aminah', email: 'koordinator@example.com', password_hash, wa: '081280080808', jabatan: 'Koordinator Kader RW 04', peran: 'koordinator', status: 'aktif' })
-    await ins('kader', { posyandu_id, nama: 'Ibu Siti Rahmawati', email: 'kader@example.com', password_hash, jabatan: 'Kader Posyandu Utama', status: 'aktif', disetujui_oleh: koordinator, disetujui_at: '2026-06-01 09:00:00' })
+    const kaderSiti = await ins('kader', { posyandu_id, nama: 'Ibu Siti Rahmawati', email: 'kader@example.com', password_hash, jabatan: 'Kader Posyandu Utama', status: 'aktif', disetujui_oleh: koordinator, disetujui_at: '2026-06-01 09:00:00' })
     await ins('kader', { posyandu_id, nama: 'Ibu Wahyu Ningsih', email: 'pendaftar@example.com', password_hash })
     await ins('warga', { nik: '3201145209980002', nama: 'Rahmawati Putri Ningsih', suami: 'Ahmad Dahlan', wa: '081298765432', alamat: 'Jl. Melati Raya No. 4 - RT 01 / RW 04', peran: 'both', password_hash })
 
     const ibu = (row) => ins('ibu', { posyandu_id, ...row })
     const hamil = (ibu_id, ke, gpa, status, hpht = null, hpl = null, risiko_awal = 'Non-Risiko') =>
       ins('kehamilan', { ibu_id, ke, gpa, status, hpht, hpl, risiko_awal })
-    const periksaIbu = (kehamilan_id, row) => ins('pemeriksaan', { jenis: 'ibu', kehamilan_id, petugas: 'Bidan Rina Marlina', status: 'sehat', ...row })
-    const periksaBalita = (balita_id, row) => ins('pemeriksaan', { jenis: 'balita', balita_id, petugas: 'Ibu Siti Rahmawati', status: 'sehat', ...row })
+    const periksaIbu = (kehamilan_id, row) => ins('pemeriksaan', { jenis: 'ibu', kehamilan_id, petugas: 'Bidan Rina Marlina', ...row })
+    const periksaBalita = (balita_id, row) => ins('pemeriksaan', { jenis: 'balita', balita_id, kader_id: kaderSiti, ...row })
 
     // Ibu Rahmawati: akun contoh di halaman warga (G4P3A0, 3 anak, sedang hamil ke-4).
     const rahma = await ibu({ nik: '3201145209980002', nama: 'Rahmawati Putri Ningsih', tgl_lahir: '1998-04-12', suami: 'Ahmad Dahlan', pekerjaan_suami: 'Wiraswasta Mebel Mandiri', wa: '081298765432', alamat: 'Jl. Melati Raya No. 4', rt_rw: 'RT 01 / RW 04' })
@@ -69,12 +70,12 @@ try {
     const nurul = await ibu({ nik: '3201125206980004', nama: 'Nurul Aisyah', tgl_lahir: '1997-11-09', suami: 'Rizky Ananda', pekerjaan_suami: 'Wiraswasta Mebel Mandiri', wa: '081234560003', alamat: 'Jl. Anggrek No. 17', rt_rw: 'RT 05 / RW 04' })
     await hamil(nurul, 1, 'G1P0A0', 'selesai')
     const nurul2 = await hamil(nurul, 2, 'G2P1A0', 'aktif', '2026-04-20', '2027-01-25', 'Hipertensi')
-    await periksaIbu(nurul2, { tanggal: '2026-11-06', bb: 54.2, lila: 21.5, sistolik: 145, diastolik: 95, status: 'pantauan', catatan: 'Tensi di atas batas acuan, rujuk ke bidan. LILA kurang, perlu PMT.' })
+    await periksaIbu(nurul2, { tanggal: '2026-11-06', bb: 54.2, lila: 21.5, sistolik: 145, diastolik: 95, catatan: 'Tensi di atas batas acuan, rujuk ke bidan. LILA kurang, perlu PMT.' })
 
     const dewi = await ibu({ nik: '3201126110990005', nama: 'Dewi Lestari', tgl_lahir: '1999-10-21', suami: 'Budi Santoso', pekerjaan_suami: 'Buruh', wa: '081234560004', alamat: 'Jl. Anggrek No. 3', rt_rw: 'RT 05 / RW 04' })
     const dewi1 = await hamil(dewi, 1, 'G1P0A0', 'aktif', '2026-06-10', '2027-03-17')
     await periksaIbu(dewi1, { tanggal: '2026-10-02', bb: 48.1, lila: 23.2, sistolik: 110, diastolik: 70 })
-    await periksaIbu(dewi1, { tanggal: '2026-11-06', bb: 48.6, lila: 23.2, sistolik: 112, diastolik: 70, status: 'pembinaan', catatan: 'Kenaikan berat badan belum sesuai target. LILA mendekati batas acuan.' })
+    await periksaIbu(dewi1, { tanggal: '2026-11-06', bb: 48.6, lila: 23.2, sistolik: 112, diastolik: 70, catatan: 'Kenaikan berat badan belum sesuai target. LILA mendekati batas acuan.' })
 
     const maya = await ibu({ nik: '3201124707960006', nama: 'Maya Sari', tgl_lahir: '1996-07-07', suami: 'Hendra Saputra', pekerjaan_suami: 'Petani', wa: '081234560005', alamat: 'RT 02 / RW 04, Dusun Sukamaju', rt_rw: 'RT 02 / RW 04' })
     await hamil(maya, 1, 'G1P0A0', 'selesai')
@@ -83,15 +84,19 @@ try {
     const fatih = await ins('balita', { ibu_id: maya, nik: '3201142510230004', nama: 'Muhammad Al-Fatih', jk: 'L', tempat_lahir: 'Bogor', tgl_lahir: '2022-05-15', bb_lahir: 3.2, tb_lahir: 49.5, lk_lahir: 34, ayah: 'Hendra Saputra', pekerjaan_ayah: 'Petani' })
     await periksaBalita(fatih, { tanggal: '2026-09-04', bb: 12.1, tb: 87.5, lk: 47.8, lila: 14 })
     await periksaBalita(fatih, { tanggal: '2026-10-02', bb: 12.1, tb: 87.5, lk: 47.8, lila: 14 })
-    await periksaBalita(fatih, { tanggal: '2026-11-06', bb: 11.8, tb: 86.8, lk: 47.8, lila: 14, status: 'pantauan', catatan: 'Berat badan turun. Status gizi kurang dan tinggi badan pendek, rujuk ke bidan.' })
+    await periksaBalita(fatih, { tanggal: '2026-11-06', bb: 11.8, tb: 86.8, lk: 47.8, lila: 14, catatan: 'Berat badan tidak naik dua kali berturut-turut, rujuk ke bidan.' })
 
     const aisyah = await ins('balita', { ibu_id: nurul, nik: '3201146306230005', nama: 'Aisyah Putri', jk: 'P', tempat_lahir: 'Bogor', tgl_lahir: '2025-09-23', bb_lahir: 3.0, tb_lahir: 48, lk_lahir: 33.5, ayah: 'Rizky Ananda', pekerjaan_ayah: 'Wiraswasta' })
-    await periksaBalita(aisyah, { tanggal: '2026-11-06', bb: 8.4, tb: 75, lk: 44, lila: 13.5, vitamin_a: 'Sudah diberikan', imunisasi: 'Sesuai usia', status: 'pembinaan', catatan: 'Kenaikan berat badan kurang, berikan PMT.' })
+    await periksaBalita(aisyah, { tanggal: '2026-11-06', bb: 8.4, tb: 75, lk: 44, lila: 13.5, vitamin_a: 'Sudah diberikan', imunisasi: 'Sesuai usia', catatan: 'Pemeriksaan pertama di Posyandu. Lanjutkan penimbangan rutin setiap bulan.' })
 
     const agenda = (row) => ins('agenda', { posyandu_id, lokasi: 'Balai Desa Sukamaju', ...row })
     await agenda({ tanggal: '2026-12-04', jam_mulai: '08:00', jam_selesai: '11:00', kategori: 'Pemeriksaan Rutin', judul: 'Penimbangan Balita & Pemeriksaan Kehamilan Rutin', deskripsi: 'Penimbangan berat badan, pengukuran tinggi badan balita, pemeriksaan tekanan darah dan kehamilan (ANC), serta pencatatan Buku KIA/KMS di Balai Desa Sukamaju.', catatan: 'Wajib Bawa Buku KIA', penanggung_jawab: 'Ibu Wahyu Ningsih' })
     await agenda({ tanggal: '2026-12-10', jam_mulai: '08:30', jam_selesai: '11:30', kategori: 'Ibu Hamil', sasaran: 'ibu', judul: 'Pemeriksaan Ibu Hamil & Kelas Bumil', deskripsi: 'Pemeriksaan kehamilan (ANC), pengukuran LILA, tensi, edukasi tanda bahaya kehamilan, dan pembagian Tablet Tambah Darah.', catatan: 'Bawa Buku KIA Pink', penanggung_jawab: 'Bidan Rina Marlina' })
     await agenda({ tanggal: '2026-12-12', jam_mulai: '08:30', jam_selesai: '11:30', kategori: 'Imunisasi & PMT', judul: 'Imunisasi Dasar Lengkap, Vitamin A & Pembagian PMT', deskripsi: 'Pemberian imunisasi bayi/balita sesuai jadwal usia, imunisasi TT ibu hamil, pembagian Tablet Tambah Darah (TTD), dan penyaluran PMT bergizi.', catatan: 'Gratis PMT & Vaksin', penanggung_jawab: 'Bidan Rina Marlina' })
+
+    // Status tiap pemeriksaan dinilai dengan aturan yang sama seperti saat kader mencatat.
+    const [subjek] = await conn.query('SELECT DISTINCT jenis, COALESCE(kehamilan_id, balita_id) AS id FROM pemeriksaan')
+    for (const x of subjek) await hitungUlang(conn, x.jenis, x.id)
 
     await conn.commit()
     console.log('Data contoh berhasil diisi.')

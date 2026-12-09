@@ -4,6 +4,12 @@ import { wajib } from '../auth.js'
 
 const r = Router()
 
+// Kader aktif di posyandu yang sama, untuk pilihan "Kader pemeriksa".
+r.get('/aktif', wajib('kader'), async (req, res) => {
+  const [rows] = await pool.query("SELECT id, nama FROM kader WHERE posyandu_id = ? AND status = 'aktif' ORDER BY nama", [req.akun.posyandu_id])
+  res.json(rows)
+})
+
 // Persetujuan akun kader baru: hanya koordinator, hanya untuk posyandu miliknya sendiri.
 r.get('/pendaftar', wajib('kader', { koordinator: true }), async (req, res) => {
   const [rows] = await pool.query(

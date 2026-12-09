@@ -123,3 +123,11 @@ export function Input({ icon, iconEnd, suffix, ...p }) {
     </span>
   )
 }
+
+// Label status pemeriksaan dari server (dinilai otomatis, lihat server/risiko.js).
+export const STATUS = { sehat: 'Sehat', pembinaan: 'Perlu Pembinaan', pantauan: 'Perlu Pantauan' }
+
+// Pengganti isi saat data masih dimuat atau gagal dimuat.
+export function Muat({ error }) {
+  return error ? <p className="form-msg" role="alert">{error}</p> : <p className="muted" role="status">Memuat…</p>
+}
