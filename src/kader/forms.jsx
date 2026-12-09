@@ -23,24 +23,53 @@ export function IbuModal({ data, onClose }) {
   const [nik, setNik] = useState(edit ? '3567890012998765' : '')
   return (
     <FormModal icon="mother-24" onClose={onClose}
-      title={edit ? 'Ubah Data Ibu Hamil' : 'Tambah Data Ibu Hamil Baru'}
-      sub={edit ? 'Ubah data ibu hamil hingga sesuai dengan kondisi yang ada' : 'Daftarkan ibu hamil baru ke register pemantauan KIA Posyandu'}>
+      title={edit ? 'Ubah Data Ibu' : 'Tambah Data Ibu'}
+      sub={edit ? 'Ubah data ibu hingga sesuai dengan kondisi yang ada' : 'Daftarkan ibu baru ke register pemantauan KIA Posyandu'}>
       <Field label="Nomor Induk Kependudukan (NIK) Ibu Hamil" req wide>
         <Input icon="idcard" iconEnd={nik.length === 16 ? 'check-circle' : undefined} {...nikProps} placeholder="0000000000000000" value={nik} onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))} />
       </Field>
       <Field label="Nama Ibu Hamil" req><Input icon="woman" required placeholder="Nama Lengkap Sesuai KTP" defaultValue={edit ? data.nama : ''} /></Field>
       <Field label="Nama Suami" req><Input icon="man" required placeholder="Nama lengkap sesuai KTP" defaultValue={edit ? data.suami.replace('Bpk. ', '') : ''} /></Field>
       <Field label="Tanggal Lahir Ibu" req><Input type="date" required defaultValue={edit ? '1997-11-01' : ''} /></Field>
-      <Field label="Gravida / Paritas (Kehamilan Ke-" req><Input icon="pregnant-gray" required placeholder="G1P0A0" defaultValue={edit ? 'G2P1A0' : ''} /></Field>
+      <Field label="Nomor WhatsApp" req><Input icon="phone-gray" type="tel" inputMode="tel" pattern="08\d{8,11}" title="Nomor diawali 08, 10–13 digit" required placeholder="08xxxxxxxxxx" defaultValue={edit ? '081298765432' : ''} /></Field>
+      <Field label="Alamat Rumah" req wide><Input icon="pin" required placeholder="Nama jalan, nomor rumah, RT/RW" defaultValue={edit ? `${data.alamat} - ${data.rt}` : ''} /></Field>
+    </FormModal>
+  )
+}
+
+const fmt = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+
+// HPL dengan rumus Naegele (HPHT + 280 hari); usia gestasi dihitung sampai hari ini.
+function hitungKehamilan(hpht, today = new Date()) {
+  const awal = new Date(hpht + 'T00:00:00')
+  const hari = Math.max(0, Math.floor((today - awal) / 864e5))
+  const minggu = Math.floor(hari / 7)
+  return { hpl: fmt(new Date(awal.getTime() + 280 * 864e5)), minggu, hari: hari % 7, trimester: minggu < 14 ? 1 : minggu < 28 ? 2 : 3 }
+}
+console.assert(hitungKehamilan('2024-04-12', new Date('2024-10-14T00:00:00')).minggu === 26 && hitungKehamilan('2024-04-12').hpl === '17 Januari 2025', 'hitungKehamilan')
+
+export function KehamilanModal({ data, onClose }) {
+  const edit = !!data
+  const [hpht, setHpht] = useState(edit ? '2024-04-12' : '')
+  const k = hpht && hitungKehamilan(hpht)
+  return (
+    <FormModal icon="mother-24" onClose={onClose}
+      title={edit ? 'Edit Data Ibu Hamil' : 'Tambah Data Ibu Hamil Baru'}
+      sub={edit ? 'Perbarui data kehamilan sesuai kondisi terbaru' : 'Daftarkan ibu hamil baru ke register pemantauan KIA Posyandu'}>
+      <Field label="Gravida / Paritas (Kehamilan Ke-)" req wide><Input icon="pregnant-gray" required placeholder="G1P0A0" pattern="G\d+P\d+A\d+" title="Format GxPxAx, contoh G1P0A0" defaultValue={edit ? data.gpa : ''} /></Field>
       <Field label="Hari Pertama Haid Terakhir (HPHT)" req wide>
-        <Input type="date" required defaultValue={edit ? '2024-04-12' : ''} />
-        <span className="hpl"><em className="g">Perkiraan Lahir (HPL): {edit ? '19 Januari 2025' : '17 Oktober 2024'}</em><em className="b">Usia Gestasi: {edit ? '26 Minggu 3 Hari' : '14 Minggu 3 Hari'} (Trimester 2)</em></span>
+        <Input type="date" required value={hpht} onChange={(e) => setHpht(e.target.value)} />
+        <span className="hpl">
+          <em className="g">Perkiraan Lahir (HPL): {k ? k.hpl : '-'}</em>
+          <em className="b">Usia Gestasi: {k ? `${k.minggu} Minggu ${k.hari} Hari (Trimester ${k.trimester})` : '-'}</em>
+        </span>
       </Field>
-      <div className="three wide">
-        <Field label="BB Pra- Hamil (KG)" req><Input icon="scale-gray" type="number" step="0.1" required placeholder="00.0" defaultValue={edit ? '45.7' : ''} /></Field>
-        <Field label="Tinggi Badan (cm)" req><Input icon="tape-gray" type="number" step="0.1" required placeholder="000" defaultValue={edit ? '168.5' : ''} /></Field>
-        <Field label="LILA (cm)" req><Input icon="hand-gray" type="number" step="0.1" required placeholder="00.0" defaultValue={edit ? '25.0' : ''} /></Field>
-      </div>
+      <fieldset className="kfield wide">
+        <legend className="kfield-lbl">Skrining Faktor Risiko Awal <i>(Dapat memilih lebih dari satu)</i></legend>
+        <div className="radio2 check3">
+          {['Non-Risiko', 'Hipertensi', 'Anemia'].map((r) => <label key={r}><input type="checkbox" name="risiko" value={r} defaultChecked={edit && r === 'Non-Risiko'} />{r}</label>)}
+        </div>
+      </fieldset>
     </FormModal>
   )
 }

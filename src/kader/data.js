@@ -33,9 +33,15 @@ export const faktorIbu = {
 }
 
 export const riwayatIbu = [
-  ['12 Agustus 2024', '29 bln', '12.1 kg', '87.5 cm', '14.8', '135/75', 'Ibu Siti Rahmawati'],
-  ['12 September 2024', '28 bln', '12.1 kg', '87.5 cm', '14.8', '135/75', 'Ibu Siti Rahmawati'],
-  ['12 Oktober 2024', '27 bln', '11.8 kg', '86.8 cm', '14.6', '135/75', 'Ibu Nurhasanah'],
+  ['12 Agustus 2024', '29 bln', '12.1 kg', '87.5 cm'],
+  ['12 September 2024', '28 bln', '12.1 kg', '87.5 cm'],
+  ['12 Oktober 2024', '27 bln', '11.8 kg', '86.8 cm'],
+]
+// Riwayat Kehamilan di Detail Ibu Hamil (urut terbaru); hanya satu yang aktif.
+export const kehamilan = [
+  { ke: 3, aktif: true, gpa: 'G3P2A0' },
+  { ke: 2, aktif: false, gpa: 'G2P1A0' },
+  { ke: 1, aktif: false, gpa: 'G1P0A0' },
 ]
 export const riwayatBalita = [
   ['12 Agustus 2024', '29 bln', '12.1 kg', '87.5 cm', '47.8 cm', '14.0 cm', 'Ibu Siti Rahmawati'],

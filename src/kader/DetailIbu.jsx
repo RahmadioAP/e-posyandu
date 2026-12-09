@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Img, Btn, Badge } from './ui.jsx'
-import { IbuModal, PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
-import { ibuHamil, faktorIbu, riwayatIbu } from './data.js'
+import { IbuModal, KehamilanModal, PemeriksaanDetail } from './forms.jsx'
+import { ibuHamil, faktorIbu, riwayatIbu, kehamilan } from './data.js'
 
 export function RiskBanner({ icon, judul, label, tone, items }) {
   return (
@@ -71,11 +71,11 @@ export default function DetailIbu() {
           </div>
           <div className="actions">
             <Btn kind="ghost" icon="edit" onClick={() => setModal('edit')}>Ubah Data</Btn>
-            <Btn kind="dark" icon="plus" onClick={() => setModal('periksa')}>Catat Pemeriksaan baru</Btn>
+            <Btn kind="dark" icon="plus" onClick={() => setModal('hamil')}>Catat Kehamilan Baru</Btn>
           </div>
         </div>
         <div className="info-strips">
-          <dl className="strip"><div><dt>Tanggal Lahir</dt><dd>12 April 1998</dd></div><div><dt>Riwayat Kehamilan</dt><dd>G1P0A0</dd></div></dl>
+          <dl className="strip"><div><dt>Tanggal Lahir</dt><dd>12 April 1998</dd></div><div><dt>Riwayat Kehamilan</dt><dd>{kehamilan[0].gpa}</dd></div></dl>
           <dl className="strip"><div><dt>HPHT (Haid Terakhir)</dt><dd>12 April 2024</dd><small>Siklus teratur 28 hari</small></div><div><dt>HPL (Taksiran Lahir)</dt><dd className="blue">19 Jan 2025</dd><small className="green">Tersisa 3 Bulan Lagi</small></div><div><dt>Usia Kehamilan</dt><dd>26 Minggu</dd><small>Masuk Bulan ke-6</small></div></dl>
         </div>
       </section>
@@ -99,10 +99,28 @@ export default function DetailIbu() {
         </div>
       </div>
 
-      <RiwayatTable head={['Tanggal Kunjungan', 'Usia', 'Berat (BB)', 'Tinggi (TB)', 'LILA', 'Tekenan Darah', 'Kader']} rows={riwayatIbu} total={4} onView={() => setModal('lihat')} />
+      <div className="detail-grid half">
+        <RiwayatTable id="riwayat-kunjungan" head={['Tanggal Kunjungan', 'Usia', 'Berat (BB)', 'Tinggi (TB)']} rows={riwayatIbu} total={4} onView={() => setModal('lihat')} />
+        <section className="kcard hamil-card">
+          <h2>Riwayat Kehamilan</h2>
+          <ul className="hamil-list">
+            {kehamilan.map((h) => (
+              <li key={h.ke} className={h.aktif ? 'on' : undefined}>
+                <div className="hamil-top">
+                  <span className={'kbadge ' + (h.aktif ? 'green' : 'gray')}>Kehamilan {h.aktif ? 'Aktif' : 'Tidak Aktif'}</span>
+                  <button type="button" className="icon-btn" aria-label={`Edit kehamilan ke-${h.ke}`} onClick={() => setModal(h)}><Img name="edit" /></button>
+                </div>
+                <p className="hamil-name"><span><Img name="pregnant-fill" /></span>Janin Calon Bayi ke {h.ke}</p>
+                <a href="#riwayat-kunjungan">Buka Perkembangan Kehamilan →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {modal === 'edit' && <IbuModal data={ibu} onClose={() => setModal(null)} />}
-      {modal === 'periksa' && <PemeriksaanModal jenis="Ibu Hamil" onClose={() => setModal(null)} />}
+      {modal === 'hamil' && <KehamilanModal onClose={() => setModal(null)} />}
+      {modal?.ke && <KehamilanModal data={modal} onClose={() => setModal(null)} />}
       {modal === 'lihat' && <PemeriksaanDetail jenis="Ibu Hamil" onClose={() => setModal(null)} />}
     </div>
   )
