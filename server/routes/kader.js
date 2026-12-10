@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db.js'
 import { wajib, hashSandi, hapusSesiAkun, sandiSementara } from '../auth.js'
-import { galat, idParam, nik } from '../validasi.js'
+import { galat, idParam, nik, isi, wa } from '../validasi.js'
 
 const r = Router()
 
@@ -31,6 +31,20 @@ r.post('/pendaftar/:id', wajib('kader', { koordinator: true }), async (req, res)
 
 // ---------- Kelola kader (koordinator) ----------
 const koordinator = wajib('kader', { koordinator: true })
+
+// Kontak bidan pembina posyandu untuk tombol "Tanya Bidan".
+r.get('/bidan', wajib('kader'), async (req, res) => {
+  const [[p]] = await pool.query('SELECT bidan_nama AS nama, bidan_wa AS wa FROM posyandu WHERE id = ?', [req.akun.posyandu_id])
+  res.json(p)
+})
+
+r.put('/bidan', koordinator, async (req, res) => {
+  const kosong = !req.body?.nama?.trim() && !req.body?.wa?.trim()
+  const nama = kosong ? null : isi(req.body.nama, 'Nama bidan', 100)
+  const no = kosong ? null : wa(req.body.wa?.trim())
+  await pool.query('UPDATE posyandu SET bidan_nama = ?, bidan_wa = ? WHERE id = ?', [nama, no, req.akun.posyandu_id])
+  res.json({ nama, wa: no })
+})
 
 r.get('/tim', koordinator, async (req, res) => {
   const [rows] = await pool.query(

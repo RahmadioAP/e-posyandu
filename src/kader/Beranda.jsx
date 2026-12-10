@@ -5,6 +5,7 @@ import { PemeriksaanModal } from './forms.jsx'
 import { useApi } from '../api.js'
 import { useAkun } from '../auth.jsx'
 import { tglPanjang, namaBulan } from '../format.js'
+import { wa } from '../warga/data.js'
 
 const salam = (j) => (j < 11 ? 'Pagi' : j < 15 ? 'Siang' : j < 18 ? 'Sore' : 'Malam')
 const jam = (t) => t.slice(0, 5).replace(':', '.')
@@ -28,10 +29,22 @@ function Kehadiran({ bulan, judul, hadir, total, unit, icon, tone, note }) {
   )
 }
 
+// Membuka WhatsApp bidan pembina; nomornya diisi koordinator di Kelola Kader.
+function TanyaBidan({ bidan, akun }) {
+  if (bidan?.wa) {
+    const pesan = `Halo ${bidan.nama}, saya ${akun.nama}, kader ${akun.posyandu}. Saya ingin bertanya: `
+    return <a className="kbtn green" href={`${wa(bidan.wa)}?text=${encodeURIComponent(pesan)}`} target="_blank" rel="noreferrer"><Img name="phone" />Tanya {bidan.nama}</a>
+  }
+  if (!bidan) return null
+  if (akun.peran === 'koordinator') return <Link className="kbtn green" to="/kader/persetujuan#bidan"><Img name="phone" />Isi Kontak Bidan</Link>
+  return <p className="ask-kosong">Nomor bidan belum diisi koordinator.</p>
+}
+
 export default function Beranda() {
   const [catat, setCatat] = useState(false)
   const akun = useAkun()
   const { data: d, error, muat } = useApi('/ringkasan')
+  const { data: bidan } = useApi('/kader/bidan')
   if (!d) return <div className="kpage"><Muat error={error} /></div>
 
   const bulan = namaBulan(d.bulan).split(' ')[0]
@@ -116,7 +129,7 @@ export default function Beranda() {
         <div className="help-card ask">
           <span className="ask-ico"><Img name="smile" /></span>
           <div><p className="eyebrow">Bantuan Kader</p><h2>Ada Kendala Input atau Bingung Masalah KMS?</h2></div>
-          <Btn kind="green" icon="phone">Tanya Bidan</Btn>
+          <TanyaBidan bidan={bidan} akun={akun} />
         </div>
       </section>
 

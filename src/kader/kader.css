@@ -560,3 +560,9 @@
 .linkbtn{display:block;margin-top:4px;padding:0;border:0;background:none;color:var(--p500);font:inherit;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer}
 .kelola h2{font-size:16px;font-weight:600;margin-bottom:12px}
 .kelola{margin-bottom:22px}
+.bidan-form{display:flex;flex-direction:column;gap:12px;padding:20px 24px}
+.bidan-form h2{margin-bottom:0}
+.bidan-row{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end}
+.bidan-row .kbtn{height:44px;min-width:110px}
+.ask-kosong{margin-left:auto;max-width:240px;font-size:13px;color:var(--n400);text-align:right}
+@media (max-width:720px){.bidan-row{grid-template-columns:1fr}.ask-kosong{margin-left:0;text-align:left}}

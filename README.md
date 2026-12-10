@@ -16,7 +16,7 @@ Aplikasi pencatatan Posyandu untuk kader dan warga (ibu hamil dan ibu balita).
 | `/kader/login`, `/kader/daftar` | Login dan pendaftaran kader |
 | `/kader` | Dashboard kader: data ibu hamil, balita, riwayat pemeriksaan, laporan. Wajib login sebagai kader yang sudah disetujui. |
 | `/kader/agenda` | Agenda kegiatan Posyandu. Agenda tampil di beranda kader dan di halaman Jadwal warga sesuai sasarannya (semua warga, ibu balita, atau ibu hamil). |
-| `/kader/persetujuan` | Persetujuan pendaftaran kader baru, khusus kader koordinator |
+| `/kader/persetujuan` | Kelola Kader (khusus koordinator): persetujuan kader baru, atur ulang sandi, nonaktifkan kader, dan kontak bidan pembina |
 
 ## Menjalankan di komputer sendiri
 
@@ -52,6 +52,7 @@ Butuh **Node.js 22.9 atau lebih baru** dan **MySQL 8**. MySQL bawaan Laragon sud
 - **Lupa kata sandi.** Aplikasi tidak memakai email atau SMS. Pengaturan ulang dilakukan petugas:
   - Sandi warga diatur ulang oleh kader, dari detail ibu atau detail balita, setelah identitasnya dicocokkan dengan KTP atau Buku KIA.
   - Sandi kader diatur ulang oleh koordinator di menu **Kelola Kader**. Di menu yang sama, koordinator bisa menonaktifkan kader yang berhenti; riwayat pemeriksaannya tetap tersimpan.
+- **Tanya Bidan**: koordinator mengisi nama dan nomor WhatsApp bidan pembina di **Kelola Kader**. Tombol Tanya Bidan di Beranda kader dan di halaman Perkembangan warga membuka WhatsApp ke nomor itu. Selama kontak kosong, tombolnya disembunyikan.
 
   Sistem membuat kata sandi sementara yang hanya ditampilkan sekali. Pemilik akun wajib menggantinya saat masuk, dan semua sesi lamanya dikeluarkan.
 

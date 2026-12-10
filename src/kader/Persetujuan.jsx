@@ -1,9 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { Btn, Badge } from './ui.jsx'
+import { Btn, Badge, Field, Input } from './ui.jsx'
 import { AturUlangSandiModal } from './forms.jsx'
 import { api } from '../api.js'
 import { useAkun } from '../auth.jsx'
+
+// Bidan pembina: tujuan tombol "Tanya Bidan" di Beranda kader dan halaman warga.
+function KontakBidan() {
+  const [f, setF] = useState(null)
+  const [pesan, setPesan] = useState(['', ''])
+  useEffect(() => { api('/kader/bidan').then((b) => setF({ nama: b.nama ?? '', wa: b.wa ?? '' }), (x) => setPesan(['err', x.message])) }, [])
+  // Tautan "Isi Kontak Bidan" dari Beranda membawa #bidan.
+  useEffect(() => { if (f && location.hash === '#bidan') document.getElementById('bidan')?.scrollIntoView({ block: 'center' }) }, [Boolean(f)])
+  async function simpan(e) {
+    e.preventDefault(); setPesan(['', ''])
+    try { await api('/kader/bidan', f, 'PUT'); setPesan(['ok', f.wa ? 'Kontak bidan disimpan.' : 'Kontak bidan dikosongkan.']) } catch (x) { setPesan(['err', x.message]) }
+  }
+  return (
+    <form id="bidan" className="kcard pad kelola bidan-form" onSubmit={simpan} noValidate>
+      <h2>Kontak bidan pembina</h2>
+      <p className="muted">Dipakai tombol Tanya Bidan di Beranda kader dan tombol hubungi bidan di halaman warga. Kosongkan keduanya untuk menyembunyikan.</p>
+      {f && (
+        <div className="bidan-row">
+          <Field label="Nama bidan"><Input value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} placeholder="Bidan Rina Marlina" maxLength={100} /></Field>
+          <Field label="Nomor WhatsApp"><Input value={f.wa} onChange={(e) => setF({ ...f, wa: e.target.value.replace(/\D/g, '') })} placeholder="08xxxxxxxxxx" inputMode="numeric" maxLength={13} /></Field>
+          <Btn kind="green" type="submit">Simpan</Btn>
+        </div>
+      )}
+      {pesan[0] && <p className={'form-msg' + (pesan[0] === 'ok' ? ' ok' : '')} role={pesan[0] === 'ok' ? 'status' : 'alert'}>{pesan[1]}</p>}
+    </form>
+  )
+}
 
 const tgl = (s) => new Date(s.replace(' ', 'T')).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -90,6 +117,8 @@ export default function Persetujuan() {
           </tbody>
         </table>
       </div>
+
+      <KontakBidan />
       {reset && <AturUlangSandiModal nama={reset.nama} path={`/kader/tim/${reset.id}/sandi`} onClose={() => setReset(null)} onDone={muat}
         cek="Pastikan permintaan ini benar dari kader yang bersangkutan. Sistem akan membuat kata sandi sementara, dan semua sesi kader ini akan dikeluarkan." />}
     </div>

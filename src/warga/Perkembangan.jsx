@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Badge, STATUS } from '../kader/ui.jsx'
 import { tglPanjang, angka } from '../format.js'
-import { tahapanUsia } from './data.js'
+import { tahapanUsia, wa } from './data.js'
 import { agendaUntuk, hariAgenda, jamAgenda, kontakKader } from './Beranda.jsx'
 
 // Grafik garis sederhana; nilai titik terakhir ditandai.
@@ -67,8 +67,17 @@ function Tabel({ judul, sub, head, rows, kosong }) {
 }
 
 function Cta({ tone, judul, isi }) {
-  const waKader = kontakKader(useOutletContext().kontak)
-  return <section className={'cta ' + tone}><div><b>{judul}</b><p>{isi}</p></div>{waKader && <a className="pill" href={waKader} target="_blank" rel="noreferrer">Hubungi kader</a>}</section>
+  const { kontak, bidan } = useOutletContext()
+  const waKader = kontakKader(kontak)
+  return (
+    <section className={'cta ' + tone}>
+      <div><b>{judul}</b><p>{isi}</p></div>
+      <div className="cta-aksi">
+        {bidan && <a className="pill" href={wa(bidan.wa)} target="_blank" rel="noreferrer">Tanya {bidan.nama}</a>}
+        {waKader && <a className="pill" href={waKader} target="_blank" rel="noreferrer">Hubungi kader</a>}
+      </div>
+    </section>
+  )
 }
 
 const bulanPendek = (s) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { month: 'short' })
@@ -124,7 +133,7 @@ export function PerkembanganAnak() {
       <Tabel judul="Riwayat pemeriksaan" sub="Catatan pengukuran yang dicatat oleh kader posyandu." head={['Tanggal', 'Usia', 'Berat badan', 'Tinggi badan', 'Status', 'Petugas']}
         rows={a.riwayat.toReversed().map((p) => [tglPanjang(p.tanggal), `${p.usia} bulan`, `${angka(p.bb)} kg`, `${angka(p.tb)} cm`, STATUS[p.status] ?? '—', p.pemeriksa ?? '—'])}
         kosong={`Belum ada catatan penimbangan ${a.nama}.`} />
-      <Cta tone="blue" judul="Ada pertanyaan tentang perkembangan si kecil?" isi="Diskusikan hasil pemeriksaan dan kebutuhan anak bersama kader." />
+      <Cta tone="blue" judul="Ada pertanyaan tentang perkembangan si kecil?" isi="Diskusikan hasil pemeriksaan dan kebutuhan anak bersama bidan atau kader." />
     </div>
   )
 }

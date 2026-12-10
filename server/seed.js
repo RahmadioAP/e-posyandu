@@ -23,7 +23,7 @@ try {
   } else {
     await conn.beginTransaction()
 
-    const posyandu_id = await ins('posyandu', { nama: 'Posyandu Melati RW 04', desa: 'Sukamaju', alamat: 'Balai Desa Sukamaju', kode: 'SUKAMAJU-04' })
+    const posyandu_id = await ins('posyandu', { nama: 'Posyandu Melati RW 04', desa: 'Sukamaju', alamat: 'Balai Desa Sukamaju', kode: 'SUKAMAJU-04', bidan_nama: 'Bidan Rina Marlina', bidan_wa: '081311223344' })
     // Akun contoh: semua memakai kata sandi DEMO_SANDI. Hanya untuk pengembangan.
     const password_hash = await hashSandi(DEMO_SANDI)
     const koordinator = await ins('kader', { posyandu_id, nama: 'Ibu Hj. Siti Aminah', email: 'koordinator@example.com', password_hash, wa: '081280080808', jabatan: 'Koordinator Kader RW 04', peran: 'koordinator', status: 'aktif' })

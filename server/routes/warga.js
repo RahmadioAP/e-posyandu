@@ -17,7 +17,7 @@ r.get('/saya', warga, async (req, res) => {
   const today = hariIni()
   const [[akun]] = await pool.query('SELECT nik, nama, suami, wa, alamat, tgl_lahir, peran FROM warga WHERE id = ?', [req.akun.id])
   const [[ibu]] = await pool.query(
-    'SELECT i.*, p.nama AS posyandu, p.desa FROM ibu i JOIN posyandu p ON p.id = i.posyandu_id WHERE i.nik = ? AND i.dihapus_at IS NULL', [akun.nik])
+    'SELECT i.*, p.nama AS posyandu, p.desa, p.bidan_nama, p.bidan_wa FROM ibu i JOIN posyandu p ON p.id = i.posyandu_id WHERE i.nik = ? AND i.dihapus_at IS NULL', [akun.nik])
 
   let kehamilan = [], anak = [], kontak = [], agenda
   if (ibu) {
@@ -46,6 +46,7 @@ r.get('/saya', warga, async (req, res) => {
     akun,
     // Data ibu yang dicatat kader; null bila NIK ini belum didaftarkan di Posyandu.
     ibu: ibu && { nama: ibu.nama, tgl_lahir: ibu.tgl_lahir, suami: ibu.suami, pekerjaan_suami: ibu.pekerjaan_suami, wa: ibu.wa, alamat: [ibu.alamat, ibu.rt_rw].filter(Boolean).join(' - '), posyandu: ibu.posyandu, desa: ibu.desa },
+    bidan: ibu?.bidan_wa ? { nama: ibu.bidan_nama, wa: ibu.bidan_wa } : null,
     kehamilan, anak, kontak, agenda,
   })
 })
