@@ -6,7 +6,7 @@ import { api } from '../api.js'
 import { useAkun } from '../auth.jsx'
 
 // Bidan pembina: tujuan tombol "Tanya Bidan" di Beranda kader dan halaman warga.
-function KontakBidan() {
+function KontakBidan({ onSaved }) {
   const [f, setF] = useState(null)
   const [pesan, setPesan] = useState(['', ''])
   useEffect(() => { api('/kader/bidan').then((b) => setF({ nama: b.nama ?? '', wa: b.wa ?? '' }), (x) => setPesan(['err', x.message])) }, [])
@@ -14,7 +14,7 @@ function KontakBidan() {
   useEffect(() => { if (f && location.hash === '#bidan') document.getElementById('bidan')?.scrollIntoView({ block: 'center' }) }, [Boolean(f)])
   async function simpan(e) {
     e.preventDefault(); setPesan(['', ''])
-    try { await api('/kader/bidan', f, 'PUT'); setPesan(['ok', f.wa ? 'Kontak bidan disimpan.' : 'Kontak bidan dikosongkan.']) } catch (x) { setPesan(['err', x.message]) }
+    try { await api('/kader/bidan', f, 'PUT'); onSaved?.(); setPesan(['ok', f.wa ? 'Kontak bidan disimpan.' : 'Kontak bidan dikosongkan.']) } catch (x) { setPesan(['err', x.message]) }
   }
   return (
     <form id="bidan" className="kcard pad kelola bidan-form" onSubmit={simpan} noValidate>
@@ -32,6 +32,7 @@ function KontakBidan() {
   )
 }
 
+const waktu = (s) => new Date(s.replace(' ', 'T')).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const tgl = (s) => new Date(s.replace(' ', 'T')).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
 // Tidak ada di Figma: koordinator menyetujui pendaftar baru dan mengelola akun kader (atur ulang sandi, nonaktifkan).
@@ -42,8 +43,10 @@ export default function Persetujuan() {
   const [proses, setProses] = useState(null)
   const [tim, setTim] = useState(null)
   const [reset, setReset] = useState(null)
+  const [log, setLog] = useState(null)
+  const [semuaLog, setSemuaLog] = useState(false)
 
-  const muat = () => Promise.all([api('/kader/pendaftar').then(setRows), api('/kader/tim').then(setTim)]).catch((x) => setErr(x.message))
+  const muat = () => Promise.all([api('/kader/pendaftar').then(setRows), api('/kader/tim').then(setTim), api('/kader/aktivitas').then(setLog)]).catch((x) => setErr(x.message))
   useEffect(() => { if (akun.peran === 'koordinator') muat() }, [])
   if (akun.peran !== 'koordinator') return <Navigate to="/kader" replace />
 
@@ -118,7 +121,22 @@ export default function Persetujuan() {
         </table>
       </div>
 
-      <KontakBidan />
+      <KontakBidan onSaved={muat} />
+
+      <div className="kcard ktable-wrap pad kelola">
+        <h2>Riwayat aktivitas</h2>
+        <p className="muted">Catatan atur ulang sandi, persetujuan dan status kader, perubahan kontak bidan, serta penghapusan data di Posyandu ini.</p>
+        <table className="ktable plain">
+          <thead><tr><th>Waktu</th><th>Oleh</th><th>Aktivitas</th><th>Sasaran</th></tr></thead>
+          <tbody>
+            {(semuaLog ? log : log?.slice(0, 10))?.map((l) => (
+              <tr key={l.id}><td>{waktu(l.created_at)}</td><td>{l.pelaku}</td><td>{l.aksi}</td><td>{l.sasaran ?? '—'}</td></tr>
+            ))}
+            {log && !log.length && <tr><td colSpan={4} className="empty">Belum ada aktivitas tercatat.</td></tr>}
+          </tbody>
+        </table>
+        {log?.length > 10 && <button type="button" className="linkbtn" onClick={() => setSemuaLog(!semuaLog)}>{semuaLog ? 'Tampilkan 10 terbaru' : `Tampilkan semua (${log.length})`}</button>}
+      </div>
       {reset && <AturUlangSandiModal nama={reset.nama} path={`/kader/tim/${reset.id}/sandi`} onClose={() => setReset(null)} onDone={muat}
         cek="Pastikan permintaan ini benar dari kader yang bersangkutan. Sistem akan membuat kata sandi sementara, dan semua sesi kader ini akan dikeluarkan." />}
     </div>

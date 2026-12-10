@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { pool } from '../db.js'
 import { wajib } from '../auth.js'
 import { galat, hariIni, teks, isi, nik, tanggal, angka, wa, idParam, tambahHari } from '../validasi.js'
+import { catat } from '../catat.js'
 import { nilaiIbu, nilaiBalita, trenBalita, hitungUlang, usiaKehamilan, usiaBulan, num } from '../risiko.js'
 import { nilaiGizi, kurvaBbU } from '../gizi.js'
 
@@ -103,6 +104,7 @@ r.delete('/ibu/:id', kader, async (req, res) => {
   const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM balita WHERE ibu_id = ? AND dihapus_at IS NULL', [ibu.id])
   if (n) throw galat(409, 'Ibu ini masih memiliki data balita. Hapus atau pindahkan data balitanya terlebih dahulu.')
   await pool.query('UPDATE ibu SET dihapus_at = NOW() WHERE id = ?', [ibu.id])
+  await catat(req, 'Menghapus data ibu', `${ibu.nama} (NIK ${ibu.nik})`)
   res.json({ ok: true })
 })
 
@@ -234,6 +236,7 @@ r.put('/balita/:id', kader, async (req, res) => {
 r.delete('/balita/:id', kader, async (req, res) => {
   const b = await ambilBalita(idParam(req), req.akun.posyandu_id)
   await pool.query('UPDATE balita SET dihapus_at = NOW() WHERE id = ?', [b.id])
+  await catat(req, 'Menghapus data balita', b.nama)
   res.json({ ok: true })
 })
 

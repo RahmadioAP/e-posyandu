@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { pool } from '../db.js'
 import { wajib } from '../auth.js'
 import { galat, hariIni, teks, isi, tanggal, jam, idParam, tambahHari } from '../validasi.js'
+import { catat } from '../catat.js'
 
 const r = Router()
 const kader = wajib('kader')
@@ -56,6 +57,7 @@ r.put('/:id', kader, async (req, res) => {
 r.delete('/:id', kader, async (req, res) => {
   const a = await ambil(idParam(req), req.akun.posyandu_id)
   await pool.query('DELETE FROM agenda WHERE id = ?', [a.id])
+  await catat(req, 'Menghapus agenda', `${a.judul} (${a.tanggal})`)
   res.json({ ok: true })
 })
 
