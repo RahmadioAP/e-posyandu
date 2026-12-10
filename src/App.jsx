@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
+import TidakDitemukan from './pages/TidakDitemukan.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="profil" element={<Profil />} />
         <Route path="kehamilan" element={<PerkembanganKehamilan />} />
         <Route path="anak" element={<PerkembanganAnak />} />
+        <Route path="*" element={<TidakDitemukan kembali="/warga" />} />
       </Route>
       <Route path="/kader/login" element={<KaderLogin />} />
       <Route path="/kader/daftar" element={<KaderDaftar />} />
@@ -45,7 +47,9 @@ export default function App() {
         <Route path="laporan" element={<Laporan />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="persetujuan" element={<Persetujuan />} />
+        <Route path="*" element={<TidakDitemukan kembali="/kader" />} />
       </Route>
+      <Route path="*" element={<TidakDitemukan penuh />} />
     </Routes>
   )
 }

@@ -201,3 +201,15 @@ input[type=radio],input[type=checkbox]{accent-color:#0075ff;width:16px;height:16
 .form-msg{padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca}
 .form-msg.ok{color:#116b33;background:#e8f5ec;border-color:#b4e0c2}
 button:disabled{opacity:.6;cursor:wait}
+
+/* ---------- 404 ---------- */
+.notfound{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:64px 24px;min-height:60vh}
+.notfound.penuh{min-height:100vh}
+.notfound-logo{width:77px;height:63px;margin-bottom:8px}
+.notfound .notfound-kode{font-size:72px;font-weight:700;line-height:1;color:var(--p200)}
+.notfound h1{font-size:24px;font-weight:700;color:var(--n500)}
+.notfound p{max-width:440px;color:var(--n400)}
+.notfound code{font-size:13px;background:var(--n100);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.notfound-btn{margin-top:8px;padding:10px 20px;border-radius:8px;background:var(--p400);color:#fff;font-weight:600}
+.notfound-btn:hover{background:var(--p500)}
+.notfound-btn:focus-visible{outline:2px solid var(--p300);outline-offset:2px}
