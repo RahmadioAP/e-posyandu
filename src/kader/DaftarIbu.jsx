@@ -4,6 +4,7 @@ import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, p
 import { IbuModal } from './forms.jsx'
 import { api, useApi } from '../api.js'
 import { tglPendek, tglPanjang } from '../format.js'
+import { unduhIbu } from './ekspor.js'
 
 export const kondisiIbu = { pantauan: ['Perlu Pantauan', 'red'], pembinaan: ['Perlu Pembinaan', 'orange'], 'tidak-aktif': ['Tidak Aktif', 'gray'], baru: ['Belum Ada Kehamilan', 'gray'] }
 
@@ -55,7 +56,7 @@ export default function DaftarIbu() {
       <div className="kcard titlebar">
         <h1>Daftar Ibu Hamil</h1>
         <div className="actions">
-          <Btn kind="outline" icon="download">Unduh Rekap</Btn>
+          <Btn kind="outline" icon="download" onClick={() => unduhIbu(rows, label)} disabled={!rows.length}>Unduh Rekap</Btn>
           <Btn icon="plus" onClick={() => setModal({})}>Tambah Ibu Hamil</Btn>
         </div>
       </div>

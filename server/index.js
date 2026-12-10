@@ -1,4 +1,5 @@
 import express from 'express'
+import { fileURLToPath } from 'node:url'
 import { pool } from './db.js'
 import authRoutes from './routes/auth.js'
 import kaderRoutes from './routes/kader.js'
@@ -7,6 +8,8 @@ import wargaRoutes from './routes/warga.js'
 
 const app = express()
 app.disable('x-powered-by')
+// Di belakang reverse proxy (Nginx), isi TRUST_PROXY=loopback agar req.ip berisi IP pengguna, bukan IP proxy.
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY)
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/health', async (req, res) => {
@@ -20,6 +23,13 @@ app.use('/api/warga', wargaRoutes)
 app.use('/api', dataRoutes)
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak ditemukan' }))
+
+// Produksi: server ini juga menyajikan hasil `npm run build`, sehingga cukup satu proses dan satu port.
+if (process.env.NODE_ENV === 'production') {
+  const dist = fileURLToPath(new URL('../dist', import.meta.url))
+  app.use(express.static(dist, { index: false, maxAge: '7d' }))
+  app.get(/.*/, (req, res) => res.sendFile('index.html', { root: dist, maxAge: 0 }))
+}
 
 // Express 5 meneruskan error dari handler async ke sini; detailnya hanya ditulis ke log server.
 app.use((err, req, res, next) => {

@@ -3,6 +3,7 @@ import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, p
 import { PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
 import { useApi } from '../api.js'
 import { tglPendek, angka } from '../format.js'
+import { unduhPemeriksaan } from './ekspor.js'
 
 const statusTone = { Sehat: 'green-soft', 'Perlu Pantauan': 'red-wide', 'Perlu Pembinaan': 'orange-wide' }
 
@@ -33,7 +34,7 @@ export default function Riwayat() {
       <div className="pagehead">
         <div><h1>Riwayat Pemeriksaan</h1><p>Kelola hasil pemeriksaan balita dan ibu hamil di Posyandu.</p></div>
         <div className="actions">
-          <Btn kind="outline lg" icon="download">Unduh Rekap</Btn>
+          <Btn kind="outline lg" icon="download" onClick={() => unduhPemeriksaan(base.filter((r) => !tab || r.jenis === tab))} disabled={!base.length}>Unduh Rekap</Btn>
           <Btn kind="dark lg" icon="add" onClick={() => setModal({ type: 'tambah' })}>Tambah Pemeriksaan</Btn>
         </div>
       </div>

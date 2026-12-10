@@ -5,6 +5,7 @@ import { RowMenu, hapus } from './DaftarIbu.jsx'
 import { BalitaModal } from './forms.jsx'
 import { useApi } from '../api.js'
 import { tglPanjang, tglPendek, hariIni } from '../format.js'
+import { unduhBalita } from './ekspor.js'
 
 const empty = { status: '', jk: '', kondisi: '', usia: '', kunjungan: '' }
 const toneStatus = { sehat: 'green', pembinaan: 'orange', pantauan: 'red' }
@@ -39,7 +40,7 @@ export default function DaftarBalita() {
       <div className="kcard titlebar">
         <h1>Daftar Balita</h1>
         <div className="actions">
-          <Btn kind="outline" icon="download">Unduh Rekap</Btn>
+          <Btn kind="outline" icon="download" onClick={() => unduhBalita(rows)} disabled={!rows.length}>Unduh Rekap</Btn>
           <Btn icon="plus" onClick={() => setModal({})}>Tambah Balita</Btn>
         </div>
       </div>
