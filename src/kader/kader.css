@@ -545,3 +545,10 @@
   .lap-grid{grid-template-columns:1fr 1fr}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* agenda */
+.agenda-t{margin-bottom:22px}
+.agenda-t h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.agenda-t td small{display:block;margin-top:2px;color:var(--n400);font-weight:400}
+.agenda-t tr.lewat td{color:var(--n400)}
+.banner a{color:inherit;font-weight:600;text-decoration:underline}

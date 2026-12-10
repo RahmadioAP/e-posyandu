@@ -41,6 +41,7 @@ export default function KaderLayout() {
           <p className="kside-lbl">Master Data</p>
           {master.map(([to, icon, label]) => <Item key={to} to={'/kader/' + to} icon={icon} label={label} />)}
           <hr />
+          <Item to="/kader/agenda" icon="calendar" label="Agenda Posyandu" />
           <Item to="/kader/laporan" icon="nav-laporan" label="Laporan" />
           {koordinator && <Item to="/kader/persetujuan" icon="people" label="Persetujuan Kader" />}
         </nav>

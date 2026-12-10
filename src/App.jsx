@@ -12,6 +12,7 @@ import DetailBalita from './kader/DetailBalita.jsx'
 import Riwayat from './kader/Riwayat.jsx'
 import Laporan from './kader/Laporan.jsx'
 import Persetujuan from './kader/Persetujuan.jsx'
+import Agenda from './kader/Agenda.jsx'
 import { Wajib } from './auth.jsx'
 import WargaLayout from './warga/WargaLayout.jsx'
 import BerandaWarga from './warga/Beranda.jsx'
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="balita/:id" element={<DetailBalita />} />
         <Route path="riwayat" element={<Riwayat />} />
         <Route path="laporan" element={<Laporan />} />
+        <Route path="agenda" element={<Agenda />} />
         <Route path="persetujuan" element={<Persetujuan />} />
       </Route>
     </Routes>

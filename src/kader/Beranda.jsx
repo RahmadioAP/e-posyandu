@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Img, Btn, Badge, Muat } from './ui.jsx'
 import { PemeriksaanModal } from './forms.jsx'
 import { useApi } from '../api.js'
@@ -54,7 +55,7 @@ export default function Beranda() {
         <span className="banner-ico"><Img name="megaphone" /></span>
         <div>
           <h2>{agHariIni ? 'Jadwal Pelayanan Posyandu Hari Ini' : ag ? `Jadwal Posyandu Berikutnya: ${tglPanjang(ag.tanggal)}` : 'Belum Ada Jadwal Posyandu Berikutnya'}</h2>
-          <p>{ag ? <>{ag.judul} dimulai pukul <b>{jam(ag.jam_mulai)} – {jam(ag.jam_selesai)} WIB</b>{ag.lokasi && ` di ${ag.lokasi}`}. Mohon pastikan alat timbang digital dan stadiometer telah dikalibrasi.</> : 'Jadwal kegiatan dapat ditambahkan oleh koordinator.'}</p>
+          <p>{ag ? <>{ag.judul} dimulai pukul <b>{jam(ag.jam_mulai)} – {jam(ag.jam_selesai)} WIB</b>{ag.lokasi && ` di ${ag.lokasi}`}. Mohon pastikan alat timbang digital dan stadiometer telah dikalibrasi.</> : <>Tambahkan jadwal kegiatan di menu <Link to="/kader/agenda">Agenda Posyandu</Link>.</>}</p>
         </div>
       </section>
 

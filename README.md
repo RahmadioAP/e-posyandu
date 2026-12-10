@@ -15,6 +15,7 @@ Aplikasi pencatatan Posyandu untuk kader dan warga (ibu hamil dan ibu balita).
 | `/warga` | Beranda, jadwal, profil, perkembangan kehamilan dan anak. Menu mengikuti peran yang dipilih saat registrasi (hamil, balita, atau keduanya). Wajib login sebagai warga. |
 | `/kader/login`, `/kader/daftar` | Login dan pendaftaran kader |
 | `/kader` | Dashboard kader: data ibu hamil, balita, riwayat pemeriksaan, laporan. Wajib login sebagai kader yang sudah disetujui. |
+| `/kader/agenda` | Agenda kegiatan Posyandu. Agenda tampil di beranda kader dan di halaman Jadwal warga sesuai sasarannya (semua warga, ibu balita, atau ibu hamil). |
 | `/kader/persetujuan` | Persetujuan pendaftaran kader baru, khusus kader koordinator |
 
 ## Menjalankan di komputer sendiri

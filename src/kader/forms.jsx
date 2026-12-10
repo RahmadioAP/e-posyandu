@@ -272,3 +272,32 @@ export function PemeriksaanDetail({ id, onClose, onSaved, readOnly }) {
     </Modal>
   )
 }
+
+// data: agenda dari API (null = tambah).
+export const KATEGORI_AGENDA = ['Pemeriksaan Rutin', 'Ibu Hamil', 'Imunisasi & PMT', 'Penyuluhan', 'Lainnya']
+export function AgendaModal({ data, onClose, onSaved }) {
+  const edit = !!data
+  async function simpan(f) {
+    const body = nilai(f, 'tanggal', 'jam_mulai', 'jam_selesai', 'kategori', 'sasaran', 'judul', 'deskripsi', 'lokasi', 'penanggung_jawab', 'catatan')
+    if (edit) await api(`/agenda/${data.id}`, body, 'PUT')
+    else await api('/agenda', body)
+    onSaved?.()
+    onClose()
+  }
+  return (
+    <FormModal icon="calendar" onClose={onClose} simpan={simpan}
+      title={edit ? 'Ubah Agenda Posyandu' : 'Tambah Agenda Posyandu'}
+      sub="Agenda tampil di beranda kader dan di halaman Jadwal warga sesuai sasarannya.">
+      <Field label="Judul Kegiatan" req wide><Input name="judul" required maxLength={150} placeholder="mis. Penimbangan Balita & Pemeriksaan Kehamilan Rutin" defaultValue={data?.judul} /></Field>
+      <Field label="Tanggal" req><Input name="tanggal" type="date" required min={edit ? undefined : hariIni()} defaultValue={data?.tanggal} /></Field>
+      <Field label="Kategori" req><Sel name="kategori" required options={[...new Set([...KATEGORI_AGENDA, ...(data ? [data.kategori] : [])])]} defaultValue={data?.kategori} /></Field>
+      <Field label="Jam Mulai" req><Input name="jam_mulai" type="time" required defaultValue={data?.jam_mulai?.slice(0, 5) ?? '08:00'} /></Field>
+      <Field label="Jam Selesai" req><Input name="jam_selesai" type="time" required defaultValue={data?.jam_selesai?.slice(0, 5) ?? '11:00'} /></Field>
+      <Field label="Sasaran" req><Sel name="sasaran" required options={[['semua', 'Semua warga'], ['balita', 'Ibu balita'], ['ibu', 'Ibu hamil']]} defaultValue={data?.sasaran ?? 'semua'} /></Field>
+      <Field label="Lokasi" opt><Input name="lokasi" maxLength={100} placeholder="mis. Balai Desa Sukamaju" defaultValue={data?.lokasi ?? ''} /></Field>
+      <Field label="Penanggung Jawab" opt><Input name="penanggung_jawab" maxLength={100} placeholder="mis. Bidan Rina Marlina" defaultValue={data?.penanggung_jawab ?? ''} /></Field>
+      <Field label="Catatan untuk Warga" opt><Input name="catatan" maxLength={100} placeholder="mis. Wajib Bawa Buku KIA" defaultValue={data?.catatan ?? ''} /></Field>
+      <Field label="Deskripsi Kegiatan" opt wide><Input name="deskripsi" maxLength={2000} placeholder="Layanan yang diberikan pada kegiatan ini" defaultValue={data?.deskripsi ?? ''} /></Field>
+    </FormModal>
+  )
+}

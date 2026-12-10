@@ -11,9 +11,9 @@ export function nik(v, label = 'NIK') {
   if (!/^\d{16}$/.test(v ?? '')) throw galat(400, `${label} harus 16 digit angka`)
   return v
 }
-export function tanggal(v, label) {
+export function tanggal(v, label, { bolehNanti = false } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v ?? '') || Number.isNaN(Date.parse(v))) throw galat(400, `${label} tidak valid`)
-  if (v > hariIni()) throw galat(400, `${label} tidak boleh setelah hari ini`)
+  if (!bolehNanti && v > hariIni()) throw galat(400, `${label} tidak boleh setelah hari ini`)
   return v
 }
 export function angka(v, label, min, maks, { opsional = false } = {}) {
@@ -31,3 +31,7 @@ export const wa = (v) => {
 }
 export const idParam = (req) => Number(req.params.id) || 0
 export const tambahHari = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10)
+export function jam(v, label) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:00)?$/.test(v ?? '')) throw galat(400, `${label} tidak valid`)
+  return v.slice(0, 5)
+}

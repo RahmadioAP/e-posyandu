@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js'
 import kaderRoutes from './routes/kader.js'
 import dataRoutes from './routes/data.js'
 import wargaRoutes from './routes/warga.js'
+import agendaRoutes from './routes/agenda.js'
 
 const app = express()
 app.disable('x-powered-by')
@@ -20,6 +21,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/kader', kaderRoutes)
 app.use('/api/warga', wargaRoutes)
+app.use('/api/agenda', agendaRoutes)
 app.use('/api', dataRoutes)
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak ditemukan' }))
