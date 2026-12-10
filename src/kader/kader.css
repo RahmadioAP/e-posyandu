@@ -99,7 +99,7 @@
 .ksearch:focus-within,.kselect:focus-within,.kdate:focus-within,.kinput:focus-within{outline:2px solid var(--p400)}
 .filter-row{display:grid;gap:16px;align-items:center}
 .filter-row.ibu{grid-template-columns:1fr 1fr 1fr .9fr .55fr .55fr}
-.filter-row.balita-a{grid-template-columns:1fr 1fr 1fr}
+.filter-row.balita-a{grid-template-columns:1fr 1fr 1fr 1fr}
 .filter-row.balita-b{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
 .filter-row.riwayat{grid-template-columns:1.1fr .9fr 1.2fr .45fr .7fr}
 .filter-row .kbtn{height:40px;width:100%}
@@ -330,6 +330,7 @@
 .kms{width:100%;height:auto;display:block}
 .kms-y,.kms-x{font:10px ui-monospace,monospace;fill:var(--n400)}
 .kms-x.now{fill:var(--d200);font-weight:700}
+.kms-sd{font-size:9px;font-weight:600}
 .kms-note{font-size:10px;font-weight:600}.kms-note.orange{fill:#d97706}.kms-note.red{fill:var(--d200)}
 .assess{padding:20px}
 .assess h2{font-size:14px;font-weight:500}

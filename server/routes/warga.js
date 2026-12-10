@@ -4,6 +4,7 @@ import { pool } from '../db.js'
 import { wajib } from '../auth.js'
 import { hariIni, isi, tanggal, wa } from '../validasi.js'
 import { nilaiIbu, nilaiBalita, trenBalita, usiaKehamilan, usiaBulan, num } from '../risiko.js'
+import { nilaiGizi } from '../gizi.js'
 
 const r = Router()
 const warga = wajib('warga')
@@ -31,7 +32,7 @@ r.get('/saya', warga, async (req, res) => {
       const [rows] = await pool.query(PERIKSA + ' WHERE p.balita_id = ? ORDER BY p.tanggal, p.id', [b.id])
       const riwayat = rows.map((p) => ({ ...angkaUkur(p), usia: usiaBulan(b.tgl_lahir, p.tanggal) }))
       const tren = trenBalita(riwayat)
-      return { ...b, usia: usiaBulan(b.tgl_lahir, today), riwayat: riwayat.map((p, i) => ({ ...p, tren: tren[i] })), penilaian: riwayat.length ? nilaiBalita(riwayat) : null }
+      return { ...b, usia: usiaBulan(b.tgl_lahir, today), riwayat: riwayat.map((p, i) => ({ ...p, tren: tren[i], gizi: nilaiGizi(b, p) })), penilaian: riwayat.length ? nilaiBalita(riwayat, b) : null }
     }))
     ;[kontak] = await pool.query(
       "SELECT nama, wa, jabatan, peran FROM kader WHERE posyandu_id = ? AND status = 'aktif' AND wa IS NOT NULL ORDER BY peran = 'koordinator' DESC, nama", [ibu.posyandu_id])

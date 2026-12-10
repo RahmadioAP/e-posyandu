@@ -105,7 +105,7 @@ export function PerkembanganAnak() {
         ['Berat badan', akhir ? `${angka(akhir.bb)} kg` : '—', ubahan(akhir, sebelum, 'bb', 'kg')],
         ['Tinggi badan', akhir ? `${angka(akhir.tb)} cm` : '—', ubahan(akhir, sebelum, 'tb', 'cm')],
         ['Lingkar kepala', akhir ? `${angka(akhir.lk)} cm` : '—', 'Sesuai catatan pengukuran'],
-        ['Status pertumbuhan', STATUS[status] ?? 'Belum dinilai', 'Dari tren berat badan (KMS)', toneStatus[status] ?? 'green'],
+        ['Status pertumbuhan', STATUS[status] ?? 'Belum dinilai', a.penilaian?.gizi?.tbU ? `Tinggi: ${a.penilaian.gizi.tbU.kategori} • Gizi: ${a.penilaian.gizi.bbTb?.kategori ?? '—'}` : 'Dari KMS dan standar WHO', toneStatus[status] ?? 'green'],
       ]} />
       <div className="detail-grid half wide-left">
         <section className="kcard wchart">

@@ -1,16 +1,22 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate, STATUS, Muat } from './ui.jsx'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, Pagination, paginate, STATUS, Muat } from './ui.jsx'
 import { RowMenu, hapus } from './DaftarIbu.jsx'
 import { BalitaModal } from './forms.jsx'
 import { useApi } from '../api.js'
 import { tglPanjang, tglPendek, hariIni } from '../format.js'
 import { unduhBalita } from './ekspor.js'
 
-const empty = { status: '', jk: '', kondisi: '', usia: '', kunjungan: '' }
+const empty = { status: '', jk: '', kondisi: '', kunjungan: '', bbTb: '', tbU: '', bbU: '' }
 const toneStatus = { sehat: 'green', pembinaan: 'orange', pantauan: 'red' }
 const jkLabel = { L: 'Laki-laki', P: 'Perempuan' }
-const kelompok = (u) => (u < 12 ? '0–11 bulan' : u < 24 ? '12–23 bulan' : '24–59 bulan')
+// Kategori Permenkes 2/2020, dihitung server dari pemeriksaan terakhir (server/gizi.js).
+export const GIZI = {
+  bbTb: ['Gizi buruk', 'Gizi kurang', 'Gizi baik', 'Berisiko gizi lebih', 'Gizi lebih', 'Obesitas'],
+  tbU: ['Sangat pendek', 'Pendek', 'Normal', 'Tinggi'],
+  bbU: ['Berat badan sangat kurang', 'Berat badan kurang', 'Berat badan normal', 'Risiko berat badan lebih'],
+}
+export const toneGizi = (g) => (g?.status === 'pantauan' ? 'red' : g?.status === 'pembinaan' ? 'orange' : 'gray')
 
 export default function DaftarBalita() {
   const navigate = useNavigate()
@@ -30,7 +36,7 @@ export default function DaftarBalita() {
     (!applied.status || (applied.status === 'Aktif') === r.aktif) &&
     (!applied.jk || jkLabel[r.jk] === applied.jk) &&
     (!applied.kondisi || STATUS[r.status] === applied.kondisi) &&
-    (!applied.usia || kelompok(r.usia) === applied.usia) &&
+    ['bbTb', 'tbU', 'bbU'].every((k) => !applied[k] || r.gizi?.[k]?.kategori === applied[k]) &&
     (!applied.kunjungan || (applied.kunjungan === 'Sudah ditimbang bulan ini') === Boolean(r.kunjungan?.startsWith(bulanIni))))
   const pg = paginate(rows, page)
   const hitung = (s) => semua.filter((r) => r.aktif && r.status === s).length
@@ -57,12 +63,13 @@ export default function DaftarBalita() {
         <div className="filter-row balita-a">
           <Select label="Status" options={['Aktif', 'Tidak Aktif']} value={f.status} onChange={set('status')} />
           <Select label="Jenis Kelamin" options={['Laki-laki', 'Perempuan']} value={f.jk} onChange={set('jk')} />
-          <DateFilter label="Tgl Kunjungan" />
+          <Select label="Kondisi" options={Object.values(STATUS)} value={f.kondisi} onChange={set('kondisi')} />
+          <Select label="Penimbangan" options={['Sudah ditimbang bulan ini', 'Belum ditimbang bulan ini']} value={f.kunjungan} onChange={set('kunjungan')} />
         </div>
         <div className="filter-row balita-b">
-          <Select label="Kondisi" options={Object.values(STATUS)} value={f.kondisi} onChange={set('kondisi')} />
-          <Select label="Kelompok Usia" options={['0–11 bulan', '12–23 bulan', '24–59 bulan']} value={f.usia} onChange={set('usia')} />
-          <Select label="Penimbangan" options={['Sudah ditimbang bulan ini', 'Belum ditimbang bulan ini']} value={f.kunjungan} onChange={set('kunjungan')} />
+          <Select label="Status Gizi (BB/TB)" options={GIZI.bbTb} value={f.bbTb} onChange={set('bbTb')} />
+          <Select label="Stunting (TB/U)" options={GIZI.tbU} value={f.tbU} onChange={set('tbU')} />
+          <Select label="Berat Badan (BB/U)" options={GIZI.bbU} value={f.bbU} onChange={set('bbU')} />
           <button type="reset" className="kbtn reset" onClick={() => { setQ(''); setF(empty); setApplied({ q: '', ...empty }) }}>Reset</button>
           <button type="submit" className="kbtn green"><Img name="filter" />Terapkan</button>
         </div>
@@ -80,7 +87,7 @@ export default function DaftarBalita() {
                 <td>{r.tempat_lahir ? `${r.tempat_lahir}, ` : ''}{tglPanjang(r.tgl_lahir)}</td>
                 <td>{r.alamat}<small>{r.rt_rw}</small></td>
                 <td>{r.kunjungan ? <span className="visit ok"><Img name="check-green" />{tglPendek(r.kunjungan)}</span> : <span className="muted">Belum ada</span>}</td>
-                <td><div className="tags"><Badge tone={toneStatus[r.status]}>{STATUS[r.status]}</Badge><Badge tone="gray">{r.usia} bln</Badge></div></td>
+                <td><div className="tags"><Badge tone={toneStatus[r.status]}>{STATUS[r.status]}</Badge>{['tbU', 'bbTb'].map((k) => r.gizi?.[k]?.status && <Badge key={k} tone={toneGizi(r.gizi[k])}>{r.gizi[k].kategori}</Badge>)}<Badge tone="gray">{r.usia} bln</Badge></div></td>
                 <td><RowMenu onDetail={() => navigate(String(r.id))} onEdit={() => navigate(String(r.id), { state: { ubah: true } })} onDelete={() => hapus(`/balita/${r.id}`, r.nama, setErr, muat)} /></td>
               </tr>
             ))}

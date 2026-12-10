@@ -23,11 +23,15 @@ export function ringkas(rows) {
     if (!x || p.tanggal > x.tanggal || (p.tanggal === x.tanggal && p.id > x.id)) akhir.set(k, p)
   }
   const st = [...akhir.values()].map((p) => p.status)
+  // z < −2 SD: pendek/sangat pendek (stunting) dan gizi kurang/buruk (wasting).
+  const kurang = (k) => [...akhir.values()].filter((p) => p.gizi?.[k]?.z < -2 && !p.gizi[k].tidakWajar).length
   return {
     balita: rows.filter((p) => p.jenis === 'balita').length,
     ibu: rows.filter((p) => p.jenis === 'ibu').length,
     pembinaan: st.filter((s) => s === 'pembinaan').length,
     pantauan: st.filter((s) => s === 'pantauan').length,
+    stunting: kurang('tbU'),
+    wasting: kurang('bbTb'),
   }
 }
 
@@ -61,8 +65,9 @@ export default function Laporan() {
   const namaFile = (label) => `laporan-posyandu-${label.toLowerCase().replace(/\s+/g, '-')}${jenis ? '-' + jenis : ''}`
   const lembarRekap = {
     nama: 'Rekap',
-    kolom: [{ judul: 'Bulan', lebar: 16 }, { judul: 'Balita', lebar: 9 }, { judul: 'Ibu Hamil', lebar: 10 }, { judul: 'Total Kunjungan', lebar: 15 }, { judul: 'Perlu Pembinaan', lebar: 15 }, { judul: 'Perlu Pantauan', lebar: 15 }],
-    baris: [...rekap.map((x) => [namaBulan(x.m), x.balita, x.ibu, x.balita + x.ibu, x.pembinaan, x.pantauan]), [labelPeriode, r.balita, r.ibu, r.balita + r.ibu, r.pembinaan, r.pantauan]],
+    kolom: [{ judul: 'Bulan', lebar: 16 }, { judul: 'Balita', lebar: 9 }, { judul: 'Ibu Hamil', lebar: 10 }, { judul: 'Total Kunjungan', lebar: 15 }, { judul: 'Perlu Pembinaan', lebar: 15 }, { judul: 'Perlu Pantauan', lebar: 15 },
+      { judul: 'Balita Stunting (TB/U < −2 SD)', lebar: 18 }, { judul: 'Gizi Kurang/Buruk (BB/TB < −2 SD)', lebar: 18 }],
+    baris: [...rekap, { m: null, ...r }].map((x) => [x.m ? namaBulan(x.m) : labelPeriode, x.balita, x.ibu, x.balita + x.ibu, x.pembinaan, x.pantauan, x.stunting, x.wasting]),
   }
   const unduhExcel = () => unduhXlsx(namaFile(labelPeriode), [lembarRekap, lembarPemeriksaan(periode.toSorted((a, b) => a.tanggal.localeCompare(b.tanggal)))])
   const unduhBulan = (x) => unduhXlsx(namaFile(namaBulan(x.m)), [lembarPemeriksaan(x.rows.toSorted((a, b) => a.tanggal.localeCompare(b.tanggal)))])
@@ -113,6 +118,8 @@ export default function Laporan() {
           <p className="tindak-num"><b>{r.pembinaan + r.pantauan}</b> peserta perlu perhatian</p>
           <p className="tindak-row orange"><span>Perlu pembinaan</span><span>{r.pembinaan} peserta</span></p>
           <p className="tindak-row red"><span>Perlu pantauan</span><span>{r.pantauan} peserta</span></p>
+          <p className="tindak-row orange"><span>Balita pendek/stunting</span><span>{r.stunting} balita</span></p>
+          <p className="tindak-row orange"><span>Gizi kurang/buruk</span><span>{r.wasting} balita</span></p>
           <p className="muted">Koordinasikan pemeriksaan lanjutan dengan bidan.</p>
         </section>
       </div>

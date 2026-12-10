@@ -4,6 +4,7 @@ import { pool } from '../db.js'
 import { wajib } from '../auth.js'
 import { galat, hariIni, teks, isi, nik, tanggal, angka, wa, idParam, tambahHari } from '../validasi.js'
 import { nilaiIbu, nilaiBalita, trenBalita, hitungUlang, usiaKehamilan, usiaBulan, num } from '../risiko.js'
+import { nilaiGizi, kurvaBbU } from '../gizi.js'
 
 const r = Router()
 const kader = wajib('kader')
@@ -159,14 +160,17 @@ async function ambilBalita(id, posyandu) {
 r.get('/balita', kader, async (req, res) => {
   const [rows] = await pool.query(`
     SELECT b.id, b.nik, b.nama, b.jk, b.tgl_lahir, b.tempat_lahir, b.ayah, i.nama AS ibu, i.alamat, i.rt_rw,
-      (SELECT MAX(tanggal) FROM pemeriksaan WHERE balita_id = b.id) AS kunjungan,
-      (SELECT status FROM pemeriksaan WHERE balita_id = b.id ORDER BY tanggal DESC, id DESC LIMIT 1) AS status
+      p.tanggal AS kunjungan, p.status, p.bb, p.tb
     FROM balita b JOIN ibu i ON i.id = b.ibu_id
+    LEFT JOIN pemeriksaan p ON p.id = (SELECT id FROM pemeriksaan WHERE balita_id = b.id ORDER BY tanggal DESC, id DESC LIMIT 1)
     WHERE i.posyandu_id = ? AND b.dihapus_at IS NULL AND i.dihapus_at IS NULL
     ORDER BY b.nama`, [req.akun.posyandu_id])
   const today = hariIni()
   // Balita = anak di bawah 5 tahun; lebih dari itu dianggap tidak aktif lagi di Posyandu.
-  res.json(rows.map((b) => ({ ...b, usia: usiaBulan(b.tgl_lahir, today), aktif: usiaBulan(b.tgl_lahir, today) < 60, status: b.status || 'sehat' })))
+  res.json(rows.map(({ bb, tb, ...b }) => ({
+    ...b, usia: usiaBulan(b.tgl_lahir, today), aktif: usiaBulan(b.tgl_lahir, today) < 60, status: b.status || 'sehat',
+    gizi: b.kunjungan ? nilaiGizi(b, { tanggal: b.kunjungan, bb: num(bb), tb: num(tb) }) : null, // dari pemeriksaan terakhir
+  })))
 })
 
 r.get('/balita/:id', kader, async (req, res) => {
@@ -180,8 +184,9 @@ r.get('/balita/:id', kader, async (req, res) => {
   res.json({
     ...b, bb_lahir: num(b.bb_lahir), tb_lahir: num(b.tb_lahir), lk_lahir: num(b.lk_lahir), akun_warga: Boolean(akun),
     usia: usiaBulan(b.tgl_lahir, hariIni()),
-    riwayat: riwayat.map((p, i) => ({ ...p, tren: tren[i] })),
-    penilaian: riwayat.length ? nilaiBalita(riwayat) : null,
+    riwayat: riwayat.map((p, i) => ({ ...p, tren: tren[i], gizi: nilaiGizi(b, p) })),
+    penilaian: riwayat.length ? nilaiBalita(riwayat, b) : null,
+    kurva: kurvaBbU(b.jk),
   })
 })
 
@@ -248,6 +253,7 @@ function bentukPeriksa(p) {
   const x = { ...p }
   for (const k of ['bb', 'tb', 'lk', 'lila', 'hb']) x[k] = num(p[k])
   x.usia = p.jenis === 'ibu' ? usiaKehamilan(p.hpht, p.tanggal) : { bulan: usiaBulan(p.tgl_lahir, p.tanggal) }
+  if (p.jenis === 'balita') x.gizi = nilaiGizi(p, x)
   return x
 }
 

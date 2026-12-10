@@ -48,3 +48,16 @@ test('balita: metode N/T KMS', () => {
   assert.equal(nilaiBalita(b(12.1, 12.1, 11.8)).status, 'pantauan')
   assert.equal(nilaiBalita(b(12.1, 12.1, 11.8, 11.9)).status, 'sehat')
 })
+
+test('balita: z-score WHO ikut menentukan status', () => {
+  const anak = { jk: 'P', tgl_lahir: '2024-01-01' }
+  const normal = nilaiBalita([{ tanggal: '2026-07-01', bb: 12, tb: 88.4 }], anak)
+  assert.equal(normal.status, 'sehat')
+  assert.equal(normal.gizi.tbU.kategori, 'Normal')
+  const pendek = nilaiBalita([{ tanggal: '2026-07-01', bb: 11, tb: 82 }], anak)
+  assert.equal(pendek.gizi.tbU.kategori, 'Pendek')
+  assert.equal(pendek.status, 'pembinaan')
+  const sangatPendek = nilaiBalita([{ tanggal: '2025-07-01', bb: 9, tb: 69 }], anak)
+  assert.equal(sangatPendek.status, 'pantauan')
+  assert.ok(sangatPendek.faktor.some((f) => f.judul === 'Sangat pendek' && f.tag === 'TB/U'))
+})

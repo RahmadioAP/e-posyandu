@@ -1,6 +1,8 @@
 // Penilaian status pemeriksaan: sehat, pembinaan, atau pantauan (paling berat).
 // Batas mengikuti frame "Info Risiko" dan catatan acuan di desain Figma.
 
+import { nilaiGizi } from './gizi.js'
+
 const HARI = 864e5
 const tgl = (s) => new Date(s + 'T00:00:00Z')
 const BOBOT = { sehat: 0, pembinaan: 1, pantauan: 2 }
@@ -50,10 +52,28 @@ export function trenBalita(riwayat) {
   return riwayat.map((p, i) => (i === 0 || p.bb == null || riwayat[i - 1].bb == null ? null : p.bb > riwayat[i - 1].bb ? 'N' : 'T'))
 }
 
-export function nilaiBalita(riwayat) {
+const JUDUL_GIZI = { bbU: 'BB/U', tbU: 'TB/U' }
+const KET_GIZI = {
+  pantauan: 'Di bawah −3 SD atau di atas +3 SD standar WHO (Rujuk ke bidan/puskesmas)',
+  pembinaan: 'Di luar batas normal standar WHO (Konseling gizi dan pantau bulan depan)',
+}
+
+// anak: { jk, tgl_lahir } untuk z-score WHO; tanpa anak hanya tren KMS yang dinilai.
+export function nilaiBalita(riwayat, anak) {
   const tren = trenBalita(riwayat)
   const p = riwayat.at(-1)
   const faktor = []
+  const gizi = anak ? nilaiGizi(anak, p) : null
+  for (const [k, g] of Object.entries(gizi ?? {})) {
+    if (!g?.status) continue
+    faktor.push({
+      status: g.status,
+      nilai: `${g.z > 0 ? '+' : g.z < 0 ? '−' : ''}${id(Math.abs(g.z), 2)} SD`,
+      tag: g.dasar ?? JUDUL_GIZI[k],
+      judul: g.kategori,
+      ket: KET_GIZI[g.status],
+    })
+  }
   if (tren.at(-1) === 'T') {
     const duaT = tren.at(-2) === 'T'
     const selisih = p.bb - riwayat.at(-2).bb
@@ -65,19 +85,20 @@ export function nilaiBalita(riwayat) {
       ket: duaT ? 'Tidak naik dua kunjungan berturut-turut (Rujuk ke bidan)' : 'Tidak naik dari kunjungan sebelumnya',
     })
   }
-  return { status: terberat(faktor), faktor, tren: tren.at(-1) }
+  return { status: terberat(faktor), faktor, tren: tren.at(-1), gizi }
 }
 
 // Menilai ulang semua pemeriksaan satu kehamilan/balita, karena mengubah satu kunjungan memengaruhi penilaian kunjungan sesudahnya.
 export async function hitungUlang(db, jenis, subjekId) {
   const kolom = jenis === 'ibu' ? 'kehamilan_id' : 'balita_id'
-  const [rows] = await db.query(`SELECT id, tanggal, bb, lila, sistolik, diastolik, hb, status FROM pemeriksaan WHERE ${kolom} = ? ORDER BY tanggal, id`, [subjekId])
-  const angka = rows.map((r) => ({ ...r, bb: num(r.bb), lila: num(r.lila), hb: num(r.hb) }))
-  let hpht = null
+  const [rows] = await db.query(`SELECT id, tanggal, bb, tb, lila, sistolik, diastolik, hb, status FROM pemeriksaan WHERE ${kolom} = ? ORDER BY tanggal, id`, [subjekId])
+  const angka = rows.map((r) => ({ ...r, bb: num(r.bb), tb: num(r.tb), lila: num(r.lila), hb: num(r.hb) }))
+  let hpht = null, anak = null
   if (jenis === 'ibu') [[{ hpht }]] = await db.query('SELECT hpht FROM kehamilan WHERE id = ?', [subjekId])
+  else [[anak]] = await db.query('SELECT jk, tgl_lahir FROM balita WHERE id = ?', [subjekId])
   for (let i = 0; i < angka.length; i++) {
     const riwayat = angka.slice(0, i + 1)
-    const { status } = jenis === 'ibu' ? nilaiIbu(riwayat, hpht) : nilaiBalita(riwayat)
+    const { status } = jenis === 'ibu' ? nilaiIbu(riwayat, hpht) : nilaiBalita(riwayat, anak)
     if (status !== rows[i].status) await db.query('UPDATE pemeriksaan SET status = ? WHERE id = ?', [status, rows[i].id])
   }
 }

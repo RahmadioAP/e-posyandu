@@ -74,8 +74,13 @@ Setiap pemeriksaan dinilai otomatis oleh server (`server/risiko.js`). Hasilnya *
 |---|---|---|
 | Ibu hamil | Tensi ≥ 140/90, LILA < 23 cm, atau Hb < 11 g/dL | LILA 23–23,4 cm, atau berat naik < 1 kg/bulan (setelah trimester 1) |
 | Balita (metode KMS N/T) | Berat tidak naik 2 kunjungan berturut-turut (2T) | Berat tidak naik dari kunjungan sebelumnya (T) |
+| Balita (z-score WHO) | BB/U < −3 SD (sangat kurang), TB/U < −3 SD (sangat pendek), BB/TB < −3 SD (gizi buruk) atau > +3 SD (obesitas) | BB/U < −2 SD, TB/U < −2 SD (pendek), BB/TB < −2 SD (gizi kurang) atau > +2 SD (gizi lebih) |
 
-Kalau satu pemeriksaan diubah, pemeriksaan sesudahnya ikut dinilai ulang. Status gizi dan stunting berbasis z-score WHO belum dihitung.
+Kalau satu pemeriksaan diubah, pemeriksaan sesudahnya ikut dinilai ulang.
+
+Z-score dihitung di `server/gizi.js` dari tabel standar pertumbuhan WHO 2006 (`server/who/`, sumbernya di `server/who/SUMBER.md`). Kategorinya mengikuti Permenkes No. 2 Tahun 2020. Anak di bawah 24 bulan dinilai dengan BB/PB, dan anak 24 bulan ke atas dengan BB/TB. Posisi ukur (telentang atau berdiri) belum dicatat. Nilai z yang tidak wajar ditampilkan sebagai "Periksa ulang pengukuran" dan tidak memengaruhi status.
+
+Setelah aturan penilaian diubah, nilai ulang semua pemeriksaan yang tersimpan dengan `npm run db:nilai-ulang`.
 
 Jalankan tes aturan ini dengan `npm test`.
 
