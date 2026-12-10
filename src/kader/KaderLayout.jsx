@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import { Img, MaskIcon } from './ui.jsx'
+import { GantiSandiModal } from './forms.jsx'
 import { useAkun } from '../auth.jsx'
 import './kader.css'
 
@@ -24,6 +25,7 @@ export default function KaderLayout() {
   const isDetail = pathname.split('/').length > 3
   const [mini, setMini] = useState(isDetail)
   const [menu, setMenu] = useState(false)
+  const [ganti, setGanti] = useState(false)
   useEffect(() => setMini(isDetail), [isDetail])
   const [waktu, setWaktu] = useState(sekarang)
   useEffect(() => { const t = setInterval(() => setWaktu(sekarang()), 30000); return () => clearInterval(t) }, [])
@@ -43,7 +45,7 @@ export default function KaderLayout() {
           <hr />
           <Item to="/kader/agenda" icon="calendar" label="Agenda Posyandu" />
           <Item to="/kader/laporan" icon="nav-laporan" label="Laporan" />
-          {koordinator && <Item to="/kader/persetujuan" icon="people" label="Persetujuan Kader" />}
+          {koordinator && <Item to="/kader/persetujuan" icon="people" label="Kelola Kader" />}
         </nav>
       </aside>
       <div className="kmain">
@@ -55,11 +57,12 @@ export default function KaderLayout() {
               <span><b>{akun.nama}</b><small>{akun.jabatan || (koordinator ? 'Koordinator Kader' : 'Kader Posyandu')}</small></span>
               <Img name="caret" />
             </button>
-            {menu && <div className="kuser-menu" role="menu"><button type="button" role="menuitem" onClick={akun.keluar}>Keluar</button></div>}
+            {menu && <div className="kuser-menu" role="menu"><button type="button" role="menuitem" onClick={() => { setMenu(false); setGanti(true) }}>Ganti Kata Sandi</button><button type="button" role="menuitem" onClick={akun.keluar}>Keluar</button></div>}
           </div>
         </header>
         <main className="kcontent"><Outlet /></main>
       </div>
+      {ganti && <GantiSandiModal jenis="kader" onClose={() => setGanti(false)} />}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto'
+import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { pool } from './db.js'
 
@@ -60,11 +60,11 @@ export async function akunDariSesi(req) {
   if (!s) return null
   if (s.jenis === 'kader') {
     const [[k]] = await pool.query(
-      `SELECT k.id, k.nama, k.email, k.jabatan, k.peran, k.posyandu_id, p.nama AS posyandu
+      `SELECT k.id, k.nama, k.email, k.jabatan, k.peran, k.posyandu_id, k.wajib_ganti_sandi, p.nama AS posyandu
        FROM kader k JOIN posyandu p ON p.id = k.posyandu_id WHERE k.id = ? AND k.status = 'aktif'`, [s.akun_id])
     return k ? { jenis: 'kader', ...k } : null
   }
-  const [[w]] = await pool.query('SELECT id, nik, nama, peran FROM warga WHERE id = ?', [s.akun_id])
+  const [[w]] = await pool.query('SELECT id, nik, nama, peran, wajib_ganti_sandi FROM warga WHERE id = ?', [s.akun_id])
   return w ? { jenis: 'warga', ...w } : null
 }
 
@@ -97,3 +97,13 @@ export function catatGagal(kunci) {
 }
 
 export const resetGagal = (kunci) => gagal.delete(kunci)
+
+// Mengakhiri semua sesi sebuah akun, kecuali sesi permintaan ini bila `req` diberikan.
+export async function hapusSesiAkun(jenis, akunId, req) {
+  const token = req && bacaCookie(req)
+  await pool.query('DELETE FROM sesi WHERE jenis = ? AND akun_id = ? AND token_hash <> ?', [jenis, akunId, token ? sha256(token) : ''])
+}
+
+// Sandi sementara yang mudah didiktekan: tanpa huruf/angka yang mirip (l, 1, o, 0, i).
+const HURUF = 'abcdefghjkmnpqrstuvwxyz23456789'
+export const sandiSementara = () => Array.from({ length: 10 }, (_, i) => (i === 5 ? '-' : '') + HURUF[randomInt(HURUF.length)]).join('')

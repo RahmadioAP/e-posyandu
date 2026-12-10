@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Img, Btn, Badge, STATUS, Muat } from './ui.jsx'
-import { IbuModal, KehamilanModal, PemeriksaanDetail } from './forms.jsx'
+import { IbuModal, KehamilanModal, PemeriksaanDetail, AturUlangSandiModal } from './forms.jsx'
 import { useApi } from '../api.js'
 import { tglPanjang, angka, hariIni } from '../format.js'
 
@@ -107,6 +107,7 @@ export default function DetailIbu() {
             <p className="nik"><b>NIK:</b> {ibu.nik}</p>
           </div>
           <div className="actions">
+            {ibu.akun_warga && <Btn kind="ghost" icon="lock" onClick={() => setModal('sandi')} title="Untuk warga yang lupa kata sandi akunnya">Atur Ulang Sandi Warga</Btn>}
             <Btn kind="ghost" icon="edit" onClick={() => setModal('edit')}>Ubah Data</Btn>
             <Btn kind="dark" icon="plus" onClick={() => setModal('hamil')}>Catat Kehamilan Baru</Btn>
           </div>
@@ -163,6 +164,8 @@ export default function DetailIbu() {
         </section>
       </div>
 
+      {modal === 'sandi' && <AturUlangSandiModal nama={ibu.nama} path="/kader/warga-sandi" body={{ nik: ibu.nik }} onClose={() => setModal(null)}
+        cek={'Cocokkan dulu identitasnya dengan KTP atau Buku KIA. Sistem akan membuat kata sandi sementara untuk akun warga ini, dan pemiliknya wajib menggantinya saat masuk.'} />}
       {modal === 'edit' && <IbuModal data={ibu} onClose={() => setModal(null)} onSaved={muat} />}
       {modal === 'hamil' && <KehamilanModal ibuId={ibu.id} onClose={() => setModal(null)} onSaved={() => { setPilih(null); muat() }} />}
       {modal?.kehamilan && <KehamilanModal data={modal.kehamilan} onClose={() => setModal(null)} onSaved={muat} />}

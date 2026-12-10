@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Img, Btn, Badge, STATUS, Muat } from './ui.jsx'
-import { BalitaModal, PemeriksaanModal, PemeriksaanDetail } from './forms.jsx'
+import { BalitaModal, PemeriksaanModal, PemeriksaanDetail, AturUlangSandiModal } from './forms.jsx'
 import { BannerPenilaian, Metric, RiwayatTable, selisih, useModalAwal } from './DetailIbu.jsx'
 import { useApi } from '../api.js'
 import { tglPanjang, angka } from '../format.js'
@@ -76,7 +76,7 @@ export default function DetailBalita() {
         <div className="col">
           <section className="kcard family">
             <h2>Biodata Orang Tua</h2>
-            <div className="fam-box row tight"><div><p className="fam-name sm">{/^ibu\s/i.test(b.ibu) ? b.ibu : `Ibu ${b.ibu}`}</p><small>NIK: {b.nik_ibu}</small></div>{b.wa_ibu && <a className="kbtn green" href={`https://wa.me/62${b.wa_ibu.replace(/^0/, '')}`} target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a>}</div>
+            <div className="fam-box row tight"><div><p className="fam-name sm">{/^ibu\s/i.test(b.ibu) ? b.ibu : `Ibu ${b.ibu}`}</p><small>NIK: {b.nik_ibu}</small>{b.akun_warga && <button type="button" className="linkbtn" onClick={() => setModal('sandi')}>Atur ulang sandi akun warga</button>}</div>{b.wa_ibu && <a className="kbtn green" href={`https://wa.me/62${b.wa_ibu.replace(/^0/, '')}`} target="_blank" rel="noreferrer"><Img name="phone" />WhatsApp</a>}</div>
             <div className="fam-box tight"><p className="fam-name sm">{b.ayah ? `Bpk. ${b.ayah}` : 'Nama ayah belum diisi'}</p><small>{b.pekerjaan_ayah ?? '—'}</small></div>
             <div className="fam-box tight"><p className="pin"><Img name="pin" />Alamat Tinggal</p><p className="fam-addr">{[b.alamat, b.rt_rw].filter(Boolean).join(' - ')}</p></div>
           </section>
@@ -111,6 +111,8 @@ export default function DetailBalita() {
         rows={b.riwayat.toReversed().map((p) => ({ id: p.id, cells: [tglPanjang(p.tanggal), `${p.usia} bln`, `${angka(p.bb)} kg`, `${angka(p.tb)} cm`, `${angka(p.lk)} cm`, `${angka(p.lila)} cm`, p.pemeriksa ?? '—'] }))}
         onView={(pid) => setModal({ lihat: pid })} />
 
+      {modal === 'sandi' && <AturUlangSandiModal nama={b.ibu} path="/kader/warga-sandi" body={{ nik: b.nik_ibu }} onClose={() => setModal(null)}
+        cek={'Cocokkan dulu identitasnya dengan KTP atau Buku KIA. Sistem akan membuat kata sandi sementara untuk akun warga ini, dan pemiliknya wajib menggantinya saat masuk.'} />}
       {modal === 'edit' && <BalitaModal data={b} onClose={() => setModal(null)} onSaved={muat} />}
       {modal === 'periksa' && <PemeriksaanModal jenis="Balita" pesertaId={b.id} onClose={() => setModal(null)} onSaved={muat} />}
       {modal?.lihat && <PemeriksaanDetail id={modal.lihat} onClose={() => setModal(null)} onSaved={muat} />}

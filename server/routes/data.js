@@ -52,7 +52,8 @@ r.get('/ibu/:id', kader, async (req, res) => {
       penilaian: riwayat.length ? nilaiIbu(riwayat, k.hpht) : null,
     }
   })
-  res.json({ ...ibu, kehamilan: hasil })
+  const [[akun]] = await pool.query('SELECT id FROM warga WHERE nik = ?', [ibu.nik])
+  res.json({ ...ibu, kehamilan: hasil, akun_warga: Boolean(akun) })
 })
 
 function dataIbu(b) {
@@ -175,8 +176,9 @@ r.get('/balita/:id', kader, async (req, res) => {
     FROM pemeriksaan p LEFT JOIN kader k ON k.id = p.kader_id WHERE p.balita_id = ? ORDER BY p.tanggal, p.id`, [b.id])
   const riwayat = rows.map((p) => ({ ...p, bb: num(p.bb), tb: num(p.tb), lk: num(p.lk), lila: num(p.lila), usia: usiaBulan(b.tgl_lahir, p.tanggal) }))
   const tren = trenBalita(riwayat)
+  const [[akun]] = await pool.query('SELECT id FROM warga WHERE nik = ?', [b.nik_ibu])
   res.json({
-    ...b, bb_lahir: num(b.bb_lahir), tb_lahir: num(b.tb_lahir), lk_lahir: num(b.lk_lahir),
+    ...b, bb_lahir: num(b.bb_lahir), tb_lahir: num(b.tb_lahir), lk_lahir: num(b.lk_lahir), akun_warga: Boolean(akun),
     usia: usiaBulan(b.tgl_lahir, hariIni()),
     riwayat: riwayat.map((p, i) => ({ ...p, tren: tren[i] })),
     penilaian: riwayat.length ? nilaiBalita(riwayat) : null,

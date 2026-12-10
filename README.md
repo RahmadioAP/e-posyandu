@@ -45,9 +45,15 @@ Butuh **Node.js 22.9 atau lebih baru** dan **MySQL 8**. MySQL bawaan Laragon sud
 ## Akun dan login
 
 - **Warga** mendaftar sendiri di `/register` dengan NIK, lalu masuk dengan NIK dan kata sandi.
-- **Kader** mendaftar di `/kader/daftar` dengan Kode Posyandu. Akunnya berstatus *menunggu* sampai disetujui kader koordinator di menu **Persetujuan Kader**.
+- **Kader** mendaftar di `/kader/daftar` dengan Kode Posyandu. Akunnya berstatus *menunggu* sampai disetujui kader koordinator di menu **Kelola Kader**.
 - Kata sandi disimpan sebagai hash `scrypt`. Sesi login disimpan di tabel `sesi` dan dikirim lewat cookie `httpOnly`.
 - Setelah 5 kali gagal login untuk akun yang sama, login dikunci 15 menit.
+- Kader dan warga bisa mengganti kata sandinya sendiri: kader lewat menu nama di pojok kanan atas, warga di halaman Profil.
+- **Lupa kata sandi.** Aplikasi tidak memakai email atau SMS. Pengaturan ulang dilakukan petugas:
+  - Sandi warga diatur ulang oleh kader, dari detail ibu atau detail balita, setelah identitasnya dicocokkan dengan KTP atau Buku KIA.
+  - Sandi kader diatur ulang oleh koordinator di menu **Kelola Kader**. Di menu yang sama, koordinator bisa menonaktifkan kader yang berhenti; riwayat pemeriksaannya tetap tersimpan.
+
+  Sistem membuat kata sandi sementara yang hanya ditampilkan sekali. Pemilik akun wajib menggantinya saat masuk, dan semua sesi lamanya dikeluarkan.
 
 Akun contoh dari `npm run db:seed` (kata sandinya ada di `server/seed.js`, konstanta `DEMO_SANDI`):
 

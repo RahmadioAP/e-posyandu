@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Img, Btn, Badge } from '../kader/ui.jsx'
-import { IbuModal } from '../kader/forms.jsx'
+import { IbuModal, GantiSandiModal } from '../kader/forms.jsx'
 import { api } from '../api.js'
 import { tglPanjang } from '../format.js'
 import { wa } from './data.js'
@@ -12,6 +12,7 @@ const jkLabel = { L: 'Laki-laki', P: 'Perempuan' }
 export default function Profil() {
   const { peran, akun, ibu, anak, kehamilan, kontak, muat } = useOutletContext()
   const [ubah, setUbah] = useState(false)
+  const [ganti, setGanti] = useState(false)
   const hamil = peran !== 'balita' && kehamilan.find((k) => k.status === 'aktif')
   // Data yang dicatat kader diutamakan; sebelum tercatat, pakai data pendaftaran akun.
   const p = { ...akun, ...ibu, alamat: ibu?.alamat ?? akun.alamat, tgl_lahir: ibu?.tgl_lahir ?? akun.tgl_lahir }
@@ -23,7 +24,7 @@ export default function Profil() {
         <div className="profile-top">
           <span className="profile-ava"><Img name="avatar-ibu" /></span>
           <div><h1>{/^ibu\s/i.test(p.nama) ? p.nama : `Ibu ${p.nama}`}</h1><p className="nik"><b>NIK:</b> {akun.nik}</p></div>
-          <div className="actions"><Btn kind="ghost" icon="edit" onClick={() => setUbah(true)}>Ubah Data</Btn></div>
+          <div className="actions"><Btn kind="ghost" icon="lock" onClick={() => setGanti(true)}>Ganti Kata Sandi</Btn><Btn kind="ghost" icon="edit" onClick={() => setUbah(true)}>Ubah Data</Btn></div>
         </div>
         <div className={'info-strips' + (hamil ? '' : ' one')}>
           <dl className="strip"><div><dt>Tanggal Lahir</dt><dd>{tglPanjang(p.tgl_lahir)}</dd></div><div><dt>Riwayat Kehamilan</dt><dd>{kehamilan[0]?.gpa ?? '—'}</dd></div></dl>
@@ -72,6 +73,7 @@ export default function Profil() {
         </ul>
       </section>
 
+      {ganti && <GantiSandiModal jenis="warga" onClose={() => setGanti(false)} />}
       {ubah && <IbuModal nikTetap note="Wajib diisi" onClose={() => setUbah(false)} onSaved={muat}
         data={{ nik: akun.nik, nama: p.nama, suami: p.suami, tgl_lahir: p.tgl_lahir, wa: p.wa, alamat: p.alamat }}
         kirimData={(body) => api('/warga/saya', body, 'PUT')} />}

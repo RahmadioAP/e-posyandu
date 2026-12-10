@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { pool } from '../db.js'
-import { hashSandi, cocokSandi, HASH_PALSU, buatSesi, hapusSesi, akunDariSesi, terkunci, catatGagal, resetGagal } from '../auth.js'
+import { hashSandi, cocokSandi, HASH_PALSU, buatSesi, hapusSesi, akunDariSesi, terkunci, catatGagal, resetGagal, wajib, hapusSesiAkun } from '../auth.js'
 
 const r = Router()
 
@@ -93,7 +93,36 @@ r.post('/kader/masuk', async (req, res) => {
   // Status hanya diberitahukan setelah kata sandi terbukti benar.
   if (k.status === 'menunggu') return tolak(res, 403, 'Akun Anda masih menunggu persetujuan kader koordinator.')
   if (k.status === 'ditolak') return tolak(res, 403, 'Pendaftaran akun Anda ditolak. Hubungi kader koordinator.')
+  if (k.status === 'nonaktif') return tolak(res, 403, 'Akun Anda sudah dinonaktifkan. Hubungi kader koordinator bila perlu diaktifkan kembali.')
   await buatSesi(res, 'kader', k.id, req.body?.ingat === true)
+  res.json({ ok: true })
+})
+
+// Ganti sandi oleh pemilik akun (kader atau warga). Sesi lain milik akun ini diakhiri.
+const sendiri = async (req, res, next) => {
+  const akun = await akunDariSesi(req)
+  if (!akun) return tolak(res, 401, 'Silakan masuk terlebih dahulu')
+  req.akun = akun
+  next()
+}
+r.post('/sandi', sendiri, async (req, res) => {
+  const { jenis, id } = req.akun
+  const tabel = jenis === 'kader' ? 'kader' : 'warga'
+  const min = jenis === 'kader' ? 8 : 6
+  const lama = String(req.body?.lama ?? '').slice(0, SANDI_MAKS)
+  const baru = typeof req.body?.baru === 'string' ? req.body.baru : ''
+  const kunci = `sandi:${jenis}:${id}`
+  if (terkunci(kunci)) return tolak(res, 429, TERKUNCI)
+  if (baru.length < min || baru.length > SANDI_MAKS) return tolak(res, 400, `Kata sandi baru minimal ${min} karakter`)
+  const [[a]] = await pool.query(`SELECT password_hash FROM ${tabel} WHERE id = ?`, [id])
+  if (!(await cocokSandi(lama, a.password_hash))) {
+    catatGagal(kunci)
+    return tolak(res, 400, 'Kata sandi saat ini salah')
+  }
+  if (baru === lama) return tolak(res, 400, 'Kata sandi baru harus berbeda dari yang lama')
+  resetGagal(kunci)
+  await pool.query(`UPDATE ${tabel} SET password_hash = ?, wajib_ganti_sandi = FALSE WHERE id = ?`, [await hashSandi(baru), id])
+  await hapusSesiAkun(jenis, id, req)
   res.json({ ok: true })
 })
 

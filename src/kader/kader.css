@@ -552,3 +552,10 @@
 .agenda-t td small{display:block;margin-top:2px;color:var(--n400);font-weight:400}
 .agenda-t tr.lewat td{color:var(--n400)}
 .banner a{color:inherit;font-weight:600;text-decoration:underline}
+
+/* sandi sementara */
+.sandi-temp{font:600 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:2px;text-align:center;padding:18px;margin-bottom:12px;border-radius:10px;background:var(--p100);color:var(--p500);user-select:all}
+.ktable td.status-nonaktif{color:var(--n400)}
+.linkbtn{display:block;margin-top:4px;padding:0;border:0;background:none;color:var(--p500);font:inherit;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer}
+.kelola h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.kelola{margin-bottom:22px}

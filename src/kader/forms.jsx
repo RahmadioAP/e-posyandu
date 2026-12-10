@@ -5,7 +5,7 @@ import { useAkun } from '../auth.jsx'
 import { tglPanjang, angka, hariIni } from '../format.js'
 
 // `simpan(elements)` mengirim data; bila gagal, pesannya tampil di atas formulir dan modal tetap terbuka.
-function FormModal({ icon, title, sub, onClose, simpan, submitLabel = 'Simpan Data', note = 'Wajib diisi kader', dark, children }) {
+export function FormModal({ icon, title, sub, onClose, simpan, submitLabel = 'Simpan Data', note = 'Wajib diisi kader', dark, children }) {
   const [err, setErr] = useState('')
   const [kirim, setKirim] = useState(false)
   async function submit(e) {
@@ -17,7 +17,7 @@ function FormModal({ icon, title, sub, onClose, simpan, submitLabel = 'Simpan Da
     <Modal icon={icon} title={title} sub={sub} onClose={onClose} footer={
       <>
         <span className="req-note"><b>*</b> {note}</span>
-        <button type="button" className="kbtn ghost" onClick={onClose}>Batal</button>
+        {onClose && <button type="button" className="kbtn ghost" onClick={onClose}>Batal</button>}
         <button type="submit" form="kform" className={'kbtn ' + (dark ? 'dark' : 'primary')} disabled={kirim}><Img name="save" />{submitLabel}</button>
       </>
     }>
@@ -298,6 +298,47 @@ export function AgendaModal({ data, onClose, onSaved }) {
       <Field label="Penanggung Jawab" opt><Input name="penanggung_jawab" maxLength={100} placeholder="mis. Bidan Rina Marlina" defaultValue={data?.penanggung_jawab ?? ''} /></Field>
       <Field label="Catatan untuk Warga" opt><Input name="catatan" maxLength={100} placeholder="mis. Wajib Bawa Buku KIA" defaultValue={data?.catatan ?? ''} /></Field>
       <Field label="Deskripsi Kegiatan" opt wide><Input name="deskripsi" maxLength={2000} placeholder="Layanan yang diberikan pada kegiatan ini" defaultValue={data?.deskripsi ?? ''} /></Field>
+    </FormModal>
+  )
+}
+
+// Ganti sandi oleh pemilik akun. `wajib`: setelah sandi diatur ulang petugas; modal tidak bisa ditutup.
+export function GantiSandiModal({ jenis, wajib, onClose, onDone }) {
+  const min = jenis === 'kader' ? 8 : 6
+  async function simpan(f) {
+    if (f.baru.value !== f.ulang.value) throw new Error('Konfirmasi kata sandi baru tidak sama')
+    await api('/auth/sandi', { lama: f.lama.value, baru: f.baru.value })
+    onDone?.()
+    onClose?.()
+  }
+  return (
+    <FormModal icon="lock" onClose={wajib ? undefined : onClose} simpan={simpan} note="Wajib diisi" submitLabel="Simpan Kata Sandi"
+      title={wajib ? 'Buat Kata Sandi Baru' : 'Ganti Kata Sandi'}
+      sub={wajib ? 'Anda masuk dengan kata sandi sementara dari petugas. Buat kata sandi baru yang hanya Anda ketahui sebelum melanjutkan.' : 'Perangkat lain yang sedang masuk dengan akun ini akan dikeluarkan.'}>
+      <Field label={wajib ? 'Kata Sandi Sementara' : 'Kata Sandi Saat Ini'} req wide><Input name="lama" type="password" required autoComplete="current-password" /></Field>
+      <Field label="Kata Sandi Baru" req><Input name="baru" type="password" required minLength={min} maxLength={128} autoComplete="new-password" placeholder={`Minimal ${min} karakter`} /></Field>
+      <Field label="Ulangi Kata Sandi Baru" req><Input name="ulang" type="password" required minLength={min} maxLength={128} autoComplete="new-password" /></Field>
+    </FormModal>
+  )
+}
+
+// Atur ulang sandi akun orang lain: konfirmasi dulu, lalu tampilkan sandi sementara sekali saja.
+export function AturUlangSandiModal({ nama, path, body = {}, cek, onClose, onDone }) {
+  const [hasil, setHasil] = useState(null)
+  if (hasil) {
+    return (
+      <Modal icon="lock" title="Kata Sandi Sementara" sub={`Untuk ${hasil.nama}`} onClose={onClose}
+        footer={<button type="button" className="kbtn primary" onClick={onClose}>Selesai</button>}>
+        <p className="sandi-temp" aria-label="Kata sandi sementara">{hasil.sandi}</p>
+        <p className="muted">Sampaikan langsung kepada pemilik akun, jangan lewat grup. Kata sandi ini hanya ditampilkan sekali. Pemilik akun wajib menggantinya saat masuk.</p>
+      </Modal>
+    )
+  }
+  return (
+    <FormModal icon="lock" onClose={onClose} note="Sesi lama akun ini akan dikeluarkan" submitLabel="Atur Ulang" dark
+      title="Atur Ulang Kata Sandi" sub={`Akun ${nama}`}
+      simpan={async () => { const h = await api(path, body); setHasil(h); onDone?.() }}>
+      <p className="wide">{cek}</p>
     </FormModal>
   )
 }

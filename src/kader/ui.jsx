@@ -92,11 +92,11 @@ export function Modal({ icon, title, sub, onClose, footer, children }) {
     return () => d.close()
   }, [])
   return (
-    <dialog ref={ref} className="kmodal" onCancel={(e) => { e.preventDefault(); onClose() }} aria-labelledby="kmodal-title">
+    <dialog ref={ref} className="kmodal" onCancel={(e) => { e.preventDefault(); onClose?.() }} aria-labelledby="kmodal-title">
       <header>
         <span className="kmodal-ico"><Img name={icon} /></span>
         <div><h2 id="kmodal-title">{title}</h2><p>{sub}</p></div>
-        <button type="button" className="kmodal-x" onClick={onClose} aria-label="Tutup"><Img name="close" /></button>
+        {onClose && <button type="button" className="kmodal-x" onClick={onClose} aria-label="Tutup"><Img name="close" /></button>}
       </header>
       <div className="kmodal-body">{children}</div>
       <footer>{footer}</footer>
