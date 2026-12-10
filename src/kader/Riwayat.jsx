@@ -15,8 +15,8 @@ const tabs = [['', 'Semua'], ['Balita', 'Balita'], ['Ibu Hamil', 'Ibu Hamil']]
 
 export default function Riwayat() {
   const [q, setQ] = useState('')
-  const [f, setF] = useState({ jenis: '', status: '' })
-  const [applied, setApplied] = useState({ q: '', jenis: '', status: '' })
+  const [f, setF] = useState({ jenis: '', status: '', tanggal: '' })
+  const [applied, setApplied] = useState({ q: '', jenis: '', status: '', tanggal: '' })
   const [tab, setTab] = useState('')
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(null)
@@ -25,7 +25,8 @@ export default function Riwayat() {
 
   const base = pemeriksaan.filter((r) =>
     (r.nama + r.nik).toLowerCase().includes(applied.q.toLowerCase()) &&
-    (!applied.jenis || r.jenis === applied.jenis) && (!applied.status || r.status === applied.status))
+    (!applied.jenis || r.jenis === applied.jenis) && (!applied.status || r.status === applied.status) &&
+    (!applied.tanggal || r.tanggal === applied.tanggal))
   const count = (j) => base.filter((r) => !j || r.jenis === j).length
   const pg = paginate(base.filter((r) => !tab || r.jenis === tab), page)
 
@@ -51,8 +52,8 @@ export default function Riwayat() {
         <div className="filter-row riwayat">
           <Select label="Jenis peserta: Semua" options={['Balita', 'Ibu Hamil']} value={f.jenis} onChange={(v) => setF({ ...f, jenis: v })} />
           <Select label="Status: Semua" options={['Sehat', 'Perlu Pantauan', 'Perlu Pembinaan']} value={f.status} onChange={(v) => setF({ ...f, status: v })} />
-          <DateFilter label="Semua tanggal" />
-          <button type="reset" className="kbtn plain" onClick={() => { setQ(''); setF({ jenis: '', status: '' }); setApplied({ q: '', jenis: '', status: '' }) }}>Reset</button>
+          <DateFilter label="Semua tanggal" value={f.tanggal} onChange={(v) => setF({ ...f, tanggal: v })} />
+          <button type="reset" className="kbtn plain" onClick={() => { setQ(''); setF({ jenis: '', status: '', tanggal: '' }); setApplied({ q: '', jenis: '', status: '', tanggal: '' }) }}>Reset</button>
           <button type="submit" className="kbtn green"><Img name="filter" />Terapkan</button>
         </div>
       </form>

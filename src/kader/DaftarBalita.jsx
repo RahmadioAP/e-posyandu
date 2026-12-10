@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Img, Btn, Badge, StatCard, Select, SearchBox, Pagination, paginate, STATUS, Muat } from './ui.jsx'
+import { Img, Btn, Badge, StatCard, Select, SearchBox, DateFilter, Pagination, paginate, STATUS, Muat } from './ui.jsx'
 import { RowMenu, hapus } from './DaftarIbu.jsx'
 import { BalitaModal } from './forms.jsx'
 import { useApi } from '../api.js'
 import { tglPanjang, tglPendek, hariIni } from '../format.js'
 import { unduhBalita } from './ekspor.js'
 
-const empty = { status: '', jk: '', kondisi: '', kunjungan: '', bbTb: '', tbU: '', bbU: '' }
+const empty = { status: '', jk: '', kondisi: '', kunjungan: '', tanggal: '', bbTb: '', tbU: '', bbU: '' }
 const toneStatus = { sehat: 'green', pembinaan: 'orange', pantauan: 'red' }
 const jkLabel = { L: 'Laki-laki', P: 'Perempuan' }
 // Kategori Permenkes 2/2020, dihitung server dari pemeriksaan terakhir (server/gizi.js).
@@ -36,6 +36,7 @@ export default function DaftarBalita() {
     (!applied.status || (applied.status === 'Aktif') === r.aktif) &&
     (!applied.jk || jkLabel[r.jk] === applied.jk) &&
     (!applied.kondisi || STATUS[r.status] === applied.kondisi) &&
+    (!applied.tanggal || r.kunjungan === applied.tanggal) &&
     ['bbTb', 'tbU', 'bbU'].every((k) => !applied[k] || r.gizi?.[k]?.kategori === applied[k]) &&
     (!applied.kunjungan || (applied.kunjungan === 'Sudah ditimbang bulan ini') === Boolean(r.kunjungan?.startsWith(bulanIni))))
   const pg = paginate(rows, page)
@@ -67,6 +68,7 @@ export default function DaftarBalita() {
           <Select label="Penimbangan" options={['Sudah ditimbang bulan ini', 'Belum ditimbang bulan ini']} value={f.kunjungan} onChange={set('kunjungan')} />
         </div>
         <div className="filter-row balita-b">
+          <DateFilter label="Tgl Kunjungan Terakhir" value={f.tanggal} onChange={set('tanggal')} />
           <Select label="Status Gizi (BB/TB)" options={GIZI.bbTb} value={f.bbTb} onChange={set('bbTb')} />
           <Select label="Stunting (TB/U)" options={GIZI.tbU} value={f.tbU} onChange={set('tbU')} />
           <Select label="Berat Badan (BB/U)" options={GIZI.bbU} value={f.bbU} onChange={set('bbU')} />

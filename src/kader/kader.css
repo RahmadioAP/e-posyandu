@@ -100,7 +100,7 @@
 .filter-row{display:grid;gap:16px;align-items:center}
 .filter-row.ibu{grid-template-columns:1fr 1fr 1fr .9fr .55fr .55fr}
 .filter-row.balita-a{grid-template-columns:1fr 1fr 1fr 1fr}
-.filter-row.balita-b{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
+.filter-row.balita-b{grid-template-columns:repeat(6,1fr)}
 .filter-row.riwayat{grid-template-columns:1.1fr .9fr 1.2fr .45fr .7fr}
 .filter-row .kbtn{height:40px;width:100%}
 .kselect,.kdate{position:relative;display:flex;align-items:center;height:40px;border-radius:8px;background:var(--n100)}

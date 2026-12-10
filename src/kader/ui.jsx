@@ -45,10 +45,10 @@ export function Select({ label, options, value, onChange }) {
 }
 
 // Placeholder tampil saat kosong; filter form memakai noValidate supaya `required` hanya untuk :invalid.
-export function DateFilter({ label }) {
+export function DateFilter({ label, value, onChange }) {
   return (
     <label className="kdate">
-      <input type="date" required aria-label={label} />
+      <input type="date" required aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
       <span className="kdate-ph" aria-hidden="true">{label}</span>
     </label>
   )
