@@ -33,7 +33,7 @@ const nikProps = { inputMode: 'numeric', pattern: '\\d{16}', maxLength: 16, titl
 const nilai = (f, ...nama) => Object.fromEntries(nama.map((n) => [n, f[n].value]))
 
 // data: ibu dari API (null = tambah). `kirimData` dipakai halaman lain yang menyimpan ke endpoint berbeda.
-export function IbuModal({ data, onClose, onSaved, note, kirimData }) {
+export function IbuModal({ data, onClose, onSaved, note, kirimData, nikTetap }) {
   const edit = !!data
   const [nik, setNik] = useState(edit ? data.nik : '')
   const alamat = edit ? [data.alamat, data.rt_rw].filter(Boolean).join(' - ') : ''
@@ -48,7 +48,7 @@ export function IbuModal({ data, onClose, onSaved, note, kirimData }) {
       title={edit ? 'Ubah Data Ibu' : 'Tambah Data Ibu'}
       sub={edit ? 'Ubah data ibu hingga sesuai dengan kondisi yang ada' : 'Daftarkan ibu baru ke register pemantauan KIA Posyandu'}>
       <Field label="Nomor Induk Kependudukan (NIK) Ibu Hamil" req wide>
-        <Input icon="idcard" iconEnd={nik.length === 16 ? 'check-circle' : undefined} {...nikProps} placeholder="0000000000000000" value={nik} onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))} />
+        <Input icon="idcard" iconEnd={nik.length === 16 ? 'check-circle' : undefined} {...nikProps} readOnly={nikTetap} title={nikTetap ? 'NIK tidak dapat diubah' : nikProps.title} placeholder="0000000000000000" value={nik} onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))} />
       </Field>
       <Field label="Nama Ibu Hamil" req><Input name="nama" icon="woman" required maxLength={100} placeholder="Nama Lengkap Sesuai KTP" defaultValue={data?.nama} /></Field>
       <Field label="Nama Suami" req><Input name="suami" icon="man" required maxLength={100} placeholder="Nama lengkap sesuai KTP" defaultValue={data?.suami ?? ''} /></Field>

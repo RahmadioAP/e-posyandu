@@ -2,6 +2,8 @@ import { NavLink, Link, Outlet } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import SiteFooter from '../pages/SiteFooter.jsx'
 import { useAkun } from '../auth.jsx'
+import { useApi } from '../api.js'
+import { Muat } from '../kader/ui.jsx'
 import '../kader/kader.css'
 import './warga.css'
 
@@ -13,8 +15,12 @@ export const sapaan = (nama) => 'Ibu ' + nama.trim().replace(/^(ibu|bu|ny\.?|nyo
 
 export default function WargaLayout() {
   const akun = useAkun()
-  const peran = akun.peran // dipilih saat Registrasi
-  const nama = sapaan(akun.nama)
+  const { data, error, muat } = useApi('/warga/saya')
+  // Peran dipilih saat Registrasi, dan ikut melebar bila kader sudah mencatat kehamilan aktif atau anak.
+  const hamil = akun.peran !== 'balita' || Boolean(data?.kehamilan.some((k) => k.status === 'aktif'))
+  const balita = akun.peran !== 'hamil' || Boolean(data?.anak.length)
+  const peran = hamil && balita ? 'both' : hamil ? 'hamil' : 'balita'
+  const nama = sapaan(data?.akun.nama ?? akun.nama)
   const inisial = nama.split(' ').map((k) => k[0]).join('').toUpperCase()
   const menu = [...MENU[peran], ['Jadwal', 'jadwal']]
   return (
@@ -31,7 +37,7 @@ export default function WargaLayout() {
           </div>
         </div>
       </header>
-      <main className="wmain"><Outlet context={peran} /></main>
+      <main className="wmain">{data ? <Outlet context={{ peran, ...data, muat }} /> : <div className="wpage"><Muat error={error} /></div>}</main>
       <SiteFooter links={[['Jadwal Kegiatan Posyandu', '/warga/jadwal'], ...menu.slice(0, -1).reverse().map(([t, to]) => [t, '/warga/' + to]), ['Profil', '/warga/profil']]} sasaran={false} />
     </div>
   )
