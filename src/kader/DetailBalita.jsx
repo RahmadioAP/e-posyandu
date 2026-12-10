@@ -101,7 +101,7 @@ export default function DetailBalita() {
             <h2>Grafik Pertumbuhan KMS Digital (Berat Badan menurut Usia - BB/U {b.jk === 'L' ? 'Laki-Laki' : 'Perempuan'})</h2>
             <p className="muted">Berat badan dari setiap penimbangan dibandingkan standar WHO. Area hijau adalah rentang normal (−2 SD sampai +2 SD); titik merah berarti berat tidak naik dari kunjungan sebelumnya.</p>
             <ul className="kms-legend"><li><i className="green" />Naik (N)</li><li><i className="red" />Tidak Naik (T)</li><li><i className="dot" />Plot {b.nama.split(' ')[0]}</li></ul>
-            <div className="kms-box"><Kms riwayat={b.riwayat} nama={b.nama} kurva={b.kurva} /></div>
+            <div className="kms-box" ref={(el) => el && (el.scrollLeft = el.scrollWidth)}><Kms riwayat={b.riwayat} nama={b.nama} kurva={b.kurva} /></div>
           </section>
         </div>
         <div className="col">

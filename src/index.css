@@ -192,6 +192,7 @@ input[type=radio],input[type=checkbox]{accent-color:#0075ff;width:16px;height:16
 
 @media(max-width:1100px){.grid5{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(2,1fr)}.blue-logo{font-size:36px}}
 @media(max-width:860px){
+  .site-header{position:static} /* di HP header terlipat beberapa baris; jangan menempel menutupi seperempat layar */
   .hero .container,.grid3,.grid4,.grid5,.footer-grid,.auth-card,.auth-card.flip,.two,.radios{grid-template-columns:1fr}
   .hero-text{padding-top:0}.hero h1{font-size:32px;line-height:40px}
   .nav-links a{padding:8px 10px}.blue-panel{display:none}.auth{padding:16px}.form-side,.flip .form-side{padding:32px 20px}

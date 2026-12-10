@@ -233,7 +233,7 @@
 .help-card{background:var(--n100);border-radius:12px;padding:24px 20px}
 .help-card h2{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600}
 .help-card>p{font-size:14px;margin:4px 0 16px}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .steps li{display:flex;gap:10px;background:var(--n500);color:#fff;border-radius:8px;padding:10px 12px}
 .steps li>span{width:32px;height:32px;border-radius:50%;background:var(--p400);display:grid;place-items:center;font-size:18px;flex:none}
 .steps b{display:block;font-size:14px;font-weight:600}
@@ -451,6 +451,7 @@
   .beranda-status,.beranda-charts,.detail-grid,.detail-grid.half,.lap-grid{grid-template-columns:1fr}
   .filter-row.ibu,.filter-row.balita-b,.filter-row.riwayat{grid-template-columns:repeat(3,1fr)}
   .ktable-wrap{overflow-x:auto}
+  .steps{grid-template-columns:1fr}
 }
 @media(max-width:760px){
   .kdash,.kdash.mini{grid-template-columns:1fr}
@@ -463,7 +464,11 @@
   .khead{padding:0 16px}.khead>p{font-size:12px}
   .kuser span{display:none}
   .kcontent{padding:16px}
-  .stat-grid,.filter-row.ibu,.filter-row.balita-a,.filter-row.balita-b,.filter-row.riwayat,.risk-grid,.metric-grid,.info-strips,.info-strips.balita,.steps,.three,.check3,.kform,.det-grid,.gizi-grid{grid-template-columns:1fr}
+  /* Di HP: kartu angka dan filter dua kolom agar tabel tidak terdorong jauh ke bawah; grafik KMS digulir menyamping agar labelnya terbaca. */
+  .stat-grid,.filter-row.ibu,.filter-row.balita-a,.filter-row.balita-b,.filter-row.riwayat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kms-box{overflow-x:auto}.kms{min-width:520px}
+  .detail-grid>*,.detail-grid .col>*{min-width:0}
+  .risk-grid,.metric-grid,.info-strips,.info-strips.balita,.steps,.three,.check3,.kform,.det-grid,.gizi-grid{grid-template-columns:1fr}
   .titlebar,.profile-top,.help-card.ask,.pagehead{flex-direction:column;align-items:flex-start}
   .profile-top .actions{margin-left:0}
   .strip{grid-auto-flow:row}
