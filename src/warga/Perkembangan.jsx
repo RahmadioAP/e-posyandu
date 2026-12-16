@@ -74,7 +74,7 @@ function Cta({ tone, judul, isi }) {
       <div><b>{judul}</b><p>{isi}</p></div>
       <div className="cta-aksi">
         {bidan && <a className="pill" href={wa(bidan.wa)} target="_blank" rel="noreferrer">Tanya {bidan.nama}</a>}
-        {waKader && <a className="pill" href={waKader} target="_blank" rel="noreferrer">Hubungi kader</a>}
+        {waKader && <a className="pill outline" href={waKader} target="_blank" rel="noreferrer">Hubungi kader</a>}
       </div>
     </section>
   )

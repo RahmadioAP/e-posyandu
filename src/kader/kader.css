@@ -1,14 +1,14 @@
 /* Dashboard Kader — token dari Design System Figma (lihat :root di index.css) */
 .kdash,.warga{--w100:#fff1e5;--w200:#a64c00;--d100:#fff0ef;--d200:#ba1a1a;--lbl:#424752;--page:#f9f9ff;--nav-on:#dae6ff;
   --sh:0 1px 3px rgba(29,42,51,.1),0 1px 2px rgba(29,42,51,.06)}
-.kdash{display:grid;grid-template-columns:256px 1fr;min-height:100vh;background:var(--page);color:var(--n500);font-family:var(--jakarta)}
+.kdash{display:grid;grid-template-columns:256px 1fr;min-height:calc(100vh / var(--z));background:var(--page);color:var(--n500);font-family:var(--jakarta)}
 .kdash.mini{grid-template-columns:83px 1fr}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kdash button{font-family:inherit}
 .kdash h1,.kdash h2,.kdash h3{font-family:var(--jakarta);color:var(--n500)}
 
 /* sidebar */
-.kside{background:#fff;border-right:1px solid rgba(194,198,212,.5);position:sticky;top:0;height:100vh;z-index:20}
+.kside{background:#fff;border-right:1px solid rgba(194,198,212,.5);position:sticky;top:0;height:calc(100vh / var(--z));z-index:20}
 .kside-head{position:relative;height:70px;display:flex;align-items:center;gap:8px;padding:0 17px;border-bottom:1px solid rgba(194,198,212,.3);font-size:20px;font-weight:600;color:#004d99}
 .kside-head img{width:51px;height:51px}
 .kside-toggle{position:absolute;right:-12px;top:28px;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer;padding:0}
@@ -106,8 +106,11 @@
 .kselect,.kdate{position:relative;display:flex;align-items:center;height:40px;border-radius:8px;background:var(--n100)}
 .kselect select,.kdate input{appearance:none;width:100%;height:100%;border:0;background:none;outline:none;font:inherit;font-size:14px;font-weight:600;color:var(--n500);padding:0 40px 0 14px;cursor:pointer}
 .kselect img{position:absolute;right:14px;width:18px;pointer-events:none}
-.kdate input{font-weight:400;color:var(--n400);padding-right:14px}
-.kdate-ph{display:none;position:absolute;left:14px;font-size:14px;color:var(--n400);pointer-events:none}
+.kdate input{font-weight:400;color:var(--n400);padding-right:12px}
+/* Ikon bawaan browser tetap bisa diklik, tetapi tak terlihat: yang tampak ikon kalender dari Figma di atasnya. */
+.kdate input::-webkit-calendar-picker-indicator{width:22px;height:22px;padding:0;margin:0;opacity:0;cursor:pointer}
+.kdate>img{position:absolute;right:12px;width:22px;height:22px;pointer-events:none}
+.kdate-ph{display:none;position:absolute;left:14px;font-size:14px;font-weight:600;color:var(--n500);pointer-events:none}
 .kdate input:invalid:not(:focus){color:transparent}
 .kdate input:invalid:not(:focus)+.kdate-ph{display:block}
 .kfilters.lap{flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:16px}
@@ -173,8 +176,9 @@
 .banner-ico{width:45px;height:45px;border-radius:8px;background:var(--p500);display:grid;place-items:center;flex:none}
 .banner h2{font-size:16px;font-weight:600;color:var(--p500)}
 .banner p{font-size:14px;color:var(--n500)}
-.beranda-status{display:grid;grid-template-columns:2fr 1fr;gap:20px}
-.hadir-stack{display:flex;flex-direction:column;gap:16px}
+.beranda-status{display:grid;grid-template-columns:810fr 323fr;gap:21px}
+.hadir-stack{display:flex;flex-direction:column;gap:21px}
+.hadir-stack>.hadir{flex:1}
 .hadir{padding:16px 24px}
 .hadir-top{display:flex;justify-content:space-between}
 .hadir h3{font-size:16px;font-weight:600}
@@ -187,13 +191,13 @@
 .hadir-note{display:flex;align-items:center;gap:6px;margin-top:12px;padding:6px 10px;border-radius:6px;font-size:12px}
 .hadir-note img{width:14px}
 .hadir-note.blue{background:var(--p100);color:var(--p500)}.hadir-note.green{background:var(--s100);color:var(--s500)}
-.catat-card{border:2px solid var(--p400);border-radius:12px;padding:32px 24px;background:linear-gradient(180deg,#dbe9fb 0%,#fff 45%);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.catat-card{border:2px solid var(--p400);border-radius:16px;padding:28px;background:linear-gradient(180deg,#dbe9fb 0%,#fff 45%);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .catat-ico{width:64px;height:64px;border-radius:12px;background:var(--p400);display:grid;place-items:center;margin-bottom:24px}
-.catat-card h2{font-size:30px;font-weight:600;line-height:38px;color:#000}
+.catat-card h2{font-size:26.7px;font-weight:600;line-height:35.5px;color:#000}
 .catat-card p{font-size:14px;color:var(--n400)}
 .catat-card .kbtn{width:100%;height:56px;font-size:20px;font-weight:600;margin-top:auto;background:var(--p400)}
 .catat-card .kbtn img{width:20px;height:20px}
-.beranda-charts{display:grid;grid-template-columns:565fr 534fr;gap:20px;align-items:start}
+.beranda-charts{display:grid;grid-template-columns:561fr 573fr;gap:20px}
 .chart-side{display:flex;flex-direction:column;gap:20px}
 .chart-card{padding:24px 20px}
 .chart-card h2{font-size:18px;font-weight:600;line-height:24px}
@@ -368,7 +372,7 @@
 .foot-note{font-size:10px;color:var(--n400)}
 
 /* modal */
-.kmodal{margin:auto;width:min(670px,calc(100% - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:15px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);overflow:hidden;flex-direction:column}
+.kmodal{margin:auto;width:min(670px,calc(100% - 32px));max-height:calc(100vh / var(--z) - 32px);padding:0;border:0;border-radius:15px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);overflow:hidden;flex-direction:column}
 .kmodal[open]{display:flex}
 .kmodal::backdrop{background:rgba(29,42,51,.45)}
 .kmodal header{display:flex;align-items:center;gap:14px;padding:20px 24px;background:#e6eef8}
@@ -482,11 +486,11 @@
 }
 
 /* Login & Sign up Kader (frame "Login — E-Posyandu" & "Sign up — E-Posyandu") */
-.ka{display:grid;grid-template-columns:600fr 840fr;min-height:100vh;font-family:var(--jakarta);color:#191c21;background:#fff}
+.ka{display:grid;grid-template-columns:600fr 840fr;min-height:calc(100vh / var(--z));font-family:var(--jakarta);color:#191c21;background:#fff}
 .ka-side{background:#f9f9ff;padding:52px 56px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-.ka-brand{position:relative;display:flex;align-items:center;gap:8px;height:70px;border-bottom:1px solid rgba(194,198,212,.3);font-size:48px;font-weight:600;line-height:56px;color:#004d99}
-.ka-brand img{width:67px;height:67px}
-.ka-expand{position:absolute;right:-12px;top:28px;padding:4px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;display:flex}
+.ka-brand{position:relative;display:flex;align-items:center;gap:8px;height:53px;border-bottom:1px solid rgba(194,198,212,.3);font-size:36px;font-weight:600;line-height:42px;color:#004d99}
+.ka-brand img{width:50px;height:50px}
+.ka-expand{position:absolute;right:-12px;top:calc(50% - 13px);padding:4px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;display:flex}
 .ka-expand img{width:16px;height:16px}
 .ka-intro{display:flex;flex-direction:column;gap:18px}
 .ka-label{align-self:flex-start;background:#ddfce5;color:#006d30;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;line-height:17px}
@@ -534,7 +538,7 @@
   .ka{grid-template-columns:1fr}
   .ka-side{padding:24px 16px;gap:24px}
   .ka-intro,.ka-privacy,.ka-expand{display:none}
-  .ka-brand{font-size:32px;height:56px}.ka-brand img{width:48px;height:48px}
+  .ka-brand{font-size:28px;height:46px}.ka-brand img{width:40px;height:40px}
   .ka-form{padding:24px 16px}
   .ka-head h1{font-size:24px;line-height:34px}
   .ka-head br,.ka-note br,.ka-check br{display:none}

@@ -68,7 +68,7 @@ export default function DaftarBalita() {
           <Select label="Penimbangan" options={['Sudah ditimbang bulan ini', 'Belum ditimbang bulan ini']} value={f.kunjungan} onChange={set('kunjungan')} />
         </div>
         <div className="filter-row balita-b">
-          <DateFilter label="Tgl Kunjungan Terakhir" value={f.tanggal} onChange={set('tanggal')} />
+          <DateFilter label="Tgl Kunjungan" value={f.tanggal} onChange={set('tanggal')} />
           <Select label="Status Gizi (BB/TB)" options={GIZI.bbTb} value={f.bbTb} onChange={set('bbTb')} />
           <Select label="Stunting (TB/U)" options={GIZI.tbU} value={f.tbU} onChange={set('tbU')} />
           <Select label="Berat Badan (BB/U)" options={GIZI.bbU} value={f.bbU} onChange={set('bbU')} />

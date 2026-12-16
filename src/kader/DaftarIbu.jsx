@@ -75,7 +75,7 @@ export default function DaftarIbu() {
           <Select label="Status" options={['Aktif', 'Tidak Aktif']} value={f.status} onChange={(v) => setF({ ...f, status: v })} />
           <Select label="Kondisi" options={['Sehat', 'Perlu Pantauan', 'Perlu Pembinaan']} value={f.kondisi} onChange={(v) => setF({ ...f, kondisi: v })} />
           <Select label="Trimester" options={['Trimester 1', 'Trimester 2', 'Trimester 3']} value={f.trimester} onChange={(v) => setF({ ...f, trimester: v })} />
-          <DateFilter label="Tgl Kunjungan Terakhir" value={f.tanggal} onChange={(v) => setF({ ...f, tanggal: v })} />
+          <DateFilter label="Tgl Kunjungan" value={f.tanggal} onChange={(v) => setF({ ...f, tanggal: v })} />
           <button type="reset" className="kbtn reset" onClick={() => { setQ(''); setF({ status: '', kondisi: '', trimester: '', tanggal: '' }); setApplied({ q: '', status: '', kondisi: '', trimester: '', tanggal: '' }) }}>Reset</button>
           <button type="submit" className="kbtn green"><Img name="filter" />Terapkan</button>
         </div>

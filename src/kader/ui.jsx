@@ -50,6 +50,7 @@ export function DateFilter({ label, value, onChange }) {
     <label className="kdate">
       <input type="date" required aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
       <span className="kdate-ph" aria-hidden="true">{label}</span>
+      <Img name="date" />
     </label>
   )
 }
