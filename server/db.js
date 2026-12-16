@@ -10,6 +10,8 @@ export const config = {
   database: env.DB_NAME || 'eposyandu',
   dateStrings: true, // DATE dikembalikan sebagai 'YYYY-MM-DD', tanpa geser zona waktu
   timezone: '+07:00',
+  // Database online (TiDB Cloud, dll.) umumnya mewajibkan koneksi terenkripsi: isi DB_SSL=true. Lokal dan Railway: kosongkan.
+  ...(env.DB_SSL === 'true' && { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
 }
 
 if (!/^\w+$/.test(config.database)) throw new Error('DB_NAME hanya boleh huruf, angka, dan _')
