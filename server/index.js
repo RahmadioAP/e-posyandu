@@ -10,7 +10,8 @@ import agendaRoutes from './routes/agenda.js'
 const app = express()
 app.disable('x-powered-by')
 // Di belakang reverse proxy (Nginx), isi TRUST_PROXY=loopback agar req.ip berisi IP pengguna, bukan IP proxy.
-if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY)
+// Vercel menimpa X-Forwarded-For dengan IP pengguna, jadi aman dipercaya di sana.
+if (process.env.TRUST_PROXY || process.env.VERCEL) app.set('trust proxy', process.env.TRUST_PROXY || true)
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/health', async (req, res) => {
@@ -41,5 +42,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Terjadi kesalahan di server' })
 })
 
+export default app
+
+// Di Vercel, app dijalankan sebagai fungsi lewat api/index.js, bukan lewat listen().
 const port = Number(process.env.PORT || 3001)
-app.listen(port, () => console.log(`API E-Posyandu berjalan di http://localhost:${port}`))
+if (!process.env.VERCEL) app.listen(port, () => console.log(`API E-Posyandu berjalan di http://localhost:${port}`))
