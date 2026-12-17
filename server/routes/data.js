@@ -25,8 +25,10 @@ r.get('/ibu', kader, async (req, res) => {
       (SELECT MAX(p.tanggal) FROM pemeriksaan p JOIN kehamilan k2 ON k2.id = p.kehamilan_id WHERE k2.ibu_id = i.id) AS kunjungan,
       (SELECT p.status FROM pemeriksaan p WHERE p.kehamilan_id = k.id ORDER BY p.tanggal DESC, p.id DESC LIMIT 1) AS status
     FROM ibu i
-    LEFT JOIN kehamilan k ON k.id = (SELECT id FROM kehamilan WHERE ibu_id = i.id ORDER BY status = 'aktif' DESC, ke DESC LIMIT 1)
+    LEFT JOIN kehamilan k ON k.ibu_id = i.id
     WHERE i.posyandu_id = ? AND i.dihapus_at IS NULL
+      -- Pilih kehamilan terbaru di WHERE, bukan di ON: TiDB (database produksi) menolak subkueri di ON.
+      AND (k.id IS NULL OR k.id = (SELECT id FROM kehamilan WHERE ibu_id = i.id ORDER BY status = 'aktif' DESC, ke DESC LIMIT 1))
       AND (k.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM balita b WHERE b.ibu_id = i.id AND b.dihapus_at IS NULL))
     ORDER BY i.nama`, [req.akun.posyandu_id])
   const today = hariIni()
@@ -164,8 +166,10 @@ r.get('/balita', kader, async (req, res) => {
     SELECT b.id, b.nik, b.nama, b.jk, b.tgl_lahir, b.tempat_lahir, b.ayah, i.nama AS ibu, i.alamat, i.rt_rw,
       p.tanggal AS kunjungan, p.status, p.bb, p.tb
     FROM balita b JOIN ibu i ON i.id = b.ibu_id
-    LEFT JOIN pemeriksaan p ON p.id = (SELECT id FROM pemeriksaan WHERE balita_id = b.id ORDER BY tanggal DESC, id DESC LIMIT 1)
+    LEFT JOIN pemeriksaan p ON p.balita_id = b.id
     WHERE i.posyandu_id = ? AND b.dihapus_at IS NULL AND i.dihapus_at IS NULL
+      -- Pemeriksaan terakhir dipilih di WHERE, bukan di ON: TiDB menolak subkueri di ON.
+      AND (p.id IS NULL OR p.id = (SELECT id FROM pemeriksaan WHERE balita_id = b.id ORDER BY tanggal DESC, id DESC LIMIT 1))
     ORDER BY b.nama`, [req.akun.posyandu_id])
   const today = hariIni()
   // Balita = anak di bawah 5 tahun; lebih dari itu dianggap tidak aktif lagi di Posyandu.
