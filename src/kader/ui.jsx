@@ -6,8 +6,10 @@ export function Img({ name, size, alt = '' }) {
 }
 
 // Ikon monokrom yang warnanya ikut `color` (dipakai di sidebar untuk status aktif).
+// url() wajib dikutip: di build, SVG kecil jadi data URI berisi tanda ' yang merusak url() tanpa kutip.
 export function MaskIcon({ name, size = 18 }) {
-  return <span className="mask-ico" style={{ width: size, height: size, WebkitMaskImage: `url(${ic[name]})`, maskImage: `url(${ic[name]})` }} />
+  const url = `url("${ic[name]}")`
+  return <span className="mask-ico" style={{ width: size, height: size, WebkitMaskImage: url, maskImage: url }} />
 }
 
 export function Btn({ kind = 'primary', icon, children, ...p }) {
